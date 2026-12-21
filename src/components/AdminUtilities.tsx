@@ -54,7 +54,7 @@ export function AdminUtilities() {
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6">
+    <div className="rounded-2xl border border-line bg-surface p-6">
 
         <h4 className="mb-2 text-lg font-semibold tracking-[-0.03em] text-ink">Reset Season</h4>
         <p className="mb-4 text-sm text-muted">
@@ -66,13 +66,13 @@ export function AdminUtilities() {
           <button
             onClick={handleResetMembers}
             disabled={isDeleting || !season}
-            className="rounded-lg border border-behind-solid bg-white px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+            className="rounded-lg border border-behind-solid bg-surface px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
           >
             Delete {season ?? ''} Members & Payments
           </button>
         ) : (
           <div className="space-y-3">
-            <div className="rounded-lg border border-behind-line bg-white p-3">
+            <div className="rounded-lg border border-behind-line bg-surface p-3">
               <p className="text-sm font-semibold text-behind">
                 Are you absolutely sure? This will permanently delete every {season} member and their payments!
               </p>
@@ -81,14 +81,14 @@ export function AdminUtilities() {
               <button
                 onClick={handleResetMembers}
                 disabled={isDeleting}
-                className="rounded-lg border border-behind-solid bg-white px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+                className="rounded-lg border border-behind-solid bg-surface px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
               >
                 {isDeleting ? 'Deleting...' : `Yes, Delete ${season}`}
               </button>
               <button
                 onClick={cancelReset}
                 disabled={isDeleting}
-                className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-black transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+                className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
               >
                 Cancel
               </button>

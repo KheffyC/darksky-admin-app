@@ -14,7 +14,7 @@ export function PersonBadge({ person, name }: { person?: Person; name?: string }
       title={label}
       aria-label={label}
       className={`inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold ${
-        isMe ? 'bg-ink text-white' : 'border-[1.5px] border-ink bg-white text-ink'
+        isMe ? 'bg-ink text-on-ink' : 'border-[1.5px] border-ink bg-surface text-ink'
       }`}
     >
       {label.charAt(0).toUpperCase()}

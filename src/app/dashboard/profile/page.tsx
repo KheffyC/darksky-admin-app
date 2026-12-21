@@ -5,6 +5,8 @@ import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon, UserIcon, EnvelopeIcon, KeyIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { PushNotificationSettings } from '@/components/PushNotificationSettings';
+import { formatTimestamp } from '@/lib/dates';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 interface UserProfile {
   id: string;
@@ -94,7 +96,7 @@ export default function ProfilePage() {
   };
 
   const inputClassName =
-    'w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+    'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
 
   const validateForm = () => {
     if (!formData.firstName.trim() || !formData.lastName.trim()) {
@@ -219,12 +221,7 @@ export default function ProfilePage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-ink"></div>
-          <p className="text-muted">Loading profile...</p>
-        </div>
-      </div>
+      <PageSkeleton rows={3} />
     );
   }
 
@@ -240,26 +237,25 @@ export default function ProfilePage() {
     ? `${userProfile.firstName} ${userProfile.lastName}`
     : 'User Profile';
   const lastLoginText = userProfile.lastLoginAt
-    ? new Date(userProfile.lastLoginAt).toLocaleDateString()
+    ? formatTimestamp(userProfile.lastLoginAt)
     : 'Never';
 
   return (
-    <div className="py-8 sm:py-12">
+    <div>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header */}
-        <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Account Workspace</p>
-              <h1 className="mb-2 text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">Profile Settings</h1>
-              <p className="text-muted">Manage your account information and security settings</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Password and phone alerts</p>
+              <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink">Profile</h1>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:w-auto">
-              <div className="rounded-xl border border-line bg-wash px-4 py-3">
+              <div className="rounded-2xl border border-line bg-wash px-4 py-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Role</p>
                 <p className="mt-1 font-semibold text-ink">{userProfile.role}</p>
               </div>
-              <div className="rounded-xl border border-line bg-wash px-4 py-3">
+              <div className="rounded-2xl border border-line bg-wash px-4 py-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Last Login</p>
                 <p className="mt-1 font-semibold text-ink">{lastLoginText}</p>
               </div>
@@ -284,7 +280,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-8">
             {/* Basic Information */}
-            <div className="rounded-2xl border border-line bg-white p-6">
+            <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-6 flex items-center text-lg font-semibold text-ink">
                 <UserIcon className="mr-2 h-5 w-5" />
                 Basic Information
@@ -342,7 +338,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Password Change */}
-            <div className="rounded-2xl border border-line bg-white p-6">
+            <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-6 flex items-center text-lg font-semibold text-ink">
                 <KeyIcon className="mr-2 h-5 w-5" />
                 Change Password
@@ -439,7 +435,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl border border-ink bg-ink px-8 py-3 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+                className="rounded-full border border-ink bg-ink px-8 py-3 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
               >
                 {saving ? (
                   <span className="flex items-center">
@@ -454,10 +450,10 @@ export default function ProfilePage() {
           </form>
 
           <div className="space-y-6 lg:col-span-4 lg:sticky lg:top-6">
-            <div className="rounded-2xl border border-line bg-white p-6">
+            <div className="rounded-2xl border border-line bg-surface p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="rounded-full border border-line bg-ink p-2">
-                  <UserIcon className="h-5 w-5 text-white" />
+                  <UserIcon className="h-5 w-5 text-on-ink" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-ink">{fullName}</p>
@@ -466,15 +462,15 @@ export default function ProfilePage() {
               </div>
 
               <div className="space-y-3 border-t border-line pt-4">
-                <div className="rounded-xl border border-line bg-wash px-4 py-3">
+                <div className="rounded-2xl border border-line bg-wash px-4 py-3">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Role</p>
                   <p className="mt-1 font-semibold text-ink">{userProfile.role}</p>
                 </div>
-                <div className="rounded-xl border border-line bg-wash px-4 py-3">
+                <div className="rounded-2xl border border-line bg-wash px-4 py-3">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Member Since</p>
-                  <p className="mt-1 font-semibold text-ink">{new Date(userProfile.createdAt).toLocaleDateString()}</p>
+                  <p className="mt-1 font-semibold text-ink">{formatTimestamp(userProfile.createdAt)}</p>
                 </div>
-                <div className="rounded-xl border border-line bg-wash px-4 py-3">
+                <div className="rounded-2xl border border-line bg-wash px-4 py-3">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Last Login</p>
                   <p className="mt-1 font-semibold text-ink">{lastLoginText}</p>
                 </div>

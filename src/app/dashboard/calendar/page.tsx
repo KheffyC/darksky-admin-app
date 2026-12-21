@@ -7,6 +7,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '@heroicons/react/24
 import { formatTime, toISODate, todayISO } from '@/lib/dates';
 import { EventBasicsSheet, EVENT_TYPE_LABELS, type EventBasics } from './EventBasicsSheet';
 import { LinkedCalendarBar } from './LinkedCalendarBar';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 type CalendarEvent = {
   id: string;
@@ -93,7 +94,7 @@ export default function CalendarPage() {
         <button
           type="button"
           onClick={() => openAdd(selected ?? today)}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-ink-hover"
         >
           <PlusIcon className="h-4 w-4" /> Add
         </button>
@@ -101,7 +102,7 @@ export default function CalendarPage() {
 
       <LinkedCalendarBar onSynced={load} />
 
-      <section className="rounded-2xl border border-line bg-white p-3 sm:p-4">
+      <section className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
         <div className="mb-2 flex items-center justify-between">
           <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month" className="rounded-full p-2.5 text-ink hover:bg-wash">
             <ChevronLeftIcon className="h-5 w-5" />
@@ -132,7 +133,7 @@ export default function CalendarPage() {
                 aria-pressed={isSelected}
                 aria-label={`${date}${dayItems.length ? `, ${dayItems.length} item${dayItems.length === 1 ? '' : 's'}` : ''}`}
                 className={`flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-sm ${
-                  hasShow ? 'bg-ink font-bold text-white' : 'text-ink hover:bg-wash'
+                  hasShow ? 'bg-ink font-bold text-on-ink' : 'text-ink hover:bg-wash'
                 } ${isSelected ? 'ring-2 ring-ink ring-offset-2' : date === today ? 'ring-[1.5px] ring-inset ring-ink' : ''}`}
               >
                 <span>{Number(date.slice(8))}</span>
@@ -168,9 +169,9 @@ export default function CalendarPage() {
       </div>
 
       {!data ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <SkeletonRows rows={4} />
       ) : listed.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line-strong bg-white p-6 text-center text-sm text-muted">
+        <p className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center text-sm text-muted">
           {selected ? 'Nothing on this day.' : 'Nothing coming up this season. Add the first show.'}
         </p>
       ) : (
@@ -241,7 +242,7 @@ function ItemRow({ item }: { item: Item }) {
     return (
       <Link
         href={`/dashboard/payments?schedule=${item.payment.id}`}
-        className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 transition hover:border-ink"
+        className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:border-ink"
       >
         {dateBlock}
         <span className="w-[3px] self-stretch rounded bg-behind-solid" />
@@ -268,7 +269,7 @@ function ItemRow({ item }: { item: Item }) {
     <Link
       href={`/dashboard/calendar/${event.id}`}
       className={`flex items-center gap-3 rounded-2xl border p-3 transition ${
-        isShow ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'
+        isShow ? 'border-neutral-950 bg-neutral-950 text-white dark:border-white/10' : 'border-line bg-surface hover:border-ink'
       }`}
     >
       {isShow ? (

@@ -11,6 +11,9 @@ import { usePolling } from '@/hooks/usePolling';
 import { formatRelativeTime } from '@/lib/dates';
 import { PersonBadge } from '@/components/ui/PersonBadge';
 import { Sheet, inputClass, labelClass, labelTextClass, primaryButtonClass } from '@/components/ui/Sheet';
+import { useConfirm } from '@/contexts/ConfirmContext';
+import { useToastNotifications } from '@/hooks/useToastNotifications';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 type Entry = NoteEntry & { authorName: string; task: { title: string; completed: boolean } | null };
 type Thread = Note & { entries: Entry[] };
@@ -27,6 +30,8 @@ async function send(url: string, method: string, body?: unknown) {
 }
 
 export default function NoteThreadPage() {
+  const confirm = useConfirm();
+  const toast = useToastNotifications();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user } = useAuth();
@@ -74,7 +79,7 @@ export default function NoteThreadPage() {
       setDraft('');
       await load();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Could not post');
+      toast.error(error instanceof Error ? error.message : 'Could not post');
     } finally {
       setPosting(false);
     }
@@ -90,7 +95,7 @@ export default function NoteThreadPage() {
       </div>
     );
   }
-  if (!thread) return <p className="text-sm text-muted">Loading…</p>;
+  if (!thread) return <PageSkeleton rows={4} />;
 
   const otherPeople = people.filter((person) => person.id !== user?.id);
 
@@ -113,7 +118,7 @@ export default function NoteThreadPage() {
               await send(`/api/notes/${id}`, 'PUT', { pinned: !thread.pinned });
               await load();
             }}
-            className={`min-h-[32px] rounded-full border px-3 ${thread.pinned ? 'border-ink bg-ink text-white' : 'border-line text-muted hover:border-ink hover:text-ink'}`}
+            className={`min-h-[32px] rounded-full border px-3 ${thread.pinned ? 'border-ink bg-ink text-on-ink' : 'border-line text-muted hover:border-ink hover:text-ink'}`}
           >
             {thread.pinned ? 'Pinned' : 'Pin'}
           </button>
@@ -133,7 +138,7 @@ export default function NoteThreadPage() {
           <button
             type="button"
             onClick={async () => {
-              if (confirm(`Delete "${thread.title}" and every entry in it?`)) {
+              if (await confirm({ title: `Delete "${thread.title}"?`, message: 'Every entry in it is deleted too.' })) {
                 await send(`/api/notes/${id}`, 'DELETE');
                 router.push('/dashboard/notes');
               }
@@ -147,7 +152,7 @@ export default function NoteThreadPage() {
 
       <ol className="space-y-3">
         {thread.entries.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-line-strong bg-white p-6 text-center text-sm text-muted">
+          <li className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center text-sm text-muted">
             Nothing here yet. Add the first entry below.
           </li>
         )}
@@ -157,7 +162,7 @@ export default function NoteThreadPage() {
           return (
             <li key={entry.id} className="flex items-start gap-3">
               <PersonBadge person={author} name={entry.authorName} />
-              <div className="min-w-0 flex-1 rounded-[4px_16px_16px_16px] border border-line bg-white px-4 py-3">
+              <div className="min-w-0 flex-1 rounded-[4px_16px_16px_16px] border border-line bg-surface px-4 py-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-bold text-ink">{entry.authorName}</span>
                   <span className="text-xs text-muted">
@@ -201,7 +206,7 @@ export default function NoteThreadPage() {
                         type="button"
                         aria-label="Delete entry"
                         onClick={async () => {
-                          if (confirm('Delete this entry?')) {
+                          if (await confirm({ title: 'Delete this entry?' })) {
                             await send(`/api/note-entries/${entry.id}`, 'DELETE');
                             await load();
                           }
@@ -223,7 +228,7 @@ export default function NoteThreadPage() {
       {/* Composer stays above the phone's bottom nav */}
       <form
         onSubmit={post}
-        className="sticky bottom-24 z-30 flex items-end gap-2 rounded-3xl border border-line bg-white p-2 shadow-lg lg:bottom-4"
+        className="sticky bottom-24 z-30 flex items-end gap-2 rounded-3xl border border-line bg-surface p-2 shadow-lg lg:bottom-4"
       >
         <label className="flex-1">
           <span className="sr-only">Add an entry</span>
@@ -246,7 +251,7 @@ export default function NoteThreadPage() {
           type="submit"
           disabled={posting || !draft.trim()}
           aria-label="Send"
-          className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-ink text-white disabled:opacity-40"
+          className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-ink text-on-ink disabled:opacity-40"
         >
           <PaperAirplaneIcon className="h-5 w-5" />
         </button>
@@ -399,7 +404,7 @@ function MakeTaskSheet({
                 aria-pressed={ownerId === person.id}
                 onClick={() => setOwnerId(ownerId === person.id ? null : person.id)}
                 className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${
-                  ownerId === person.id ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink'
+                  ownerId === person.id ? 'border-ink bg-ink text-on-ink' : 'border-line-strong bg-surface text-ink'
                 }`}
               >
                 {person.firstName}

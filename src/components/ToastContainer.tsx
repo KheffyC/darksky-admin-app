@@ -69,7 +69,7 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
       className={`
         transform transition-all duration-300 ease-in-out
         ${isVisible && !isLeaving ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'}
-        bg-ink text-white border border-neutral-800 rounded-lg p-4 min-w-80 max-w-md
+        bg-neutral-950 text-white border border-neutral-800 rounded-2xl p-4 w-full sm:w-96
       `}
     >
       <div className="flex items-start gap-3">
@@ -112,7 +112,7 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-3">
+    <div className="fixed inset-x-4 top-24 z-[70] space-y-3 sm:left-auto sm:right-4" aria-live="polite">
       {toasts.map((toast) => (
         <ToastItem
           key={toast.id}

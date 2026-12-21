@@ -19,6 +19,8 @@ import { formatTime } from '@/lib/dates';
 import { fileUrl, uploadFile } from '@/lib/upload-client';
 import { Sheet, inputClass, labelClass, labelTextClass, primaryButtonClass } from '@/components/ui/Sheet';
 import { EventBasicsSheet, EVENT_TYPE_LABELS } from '../EventBasicsSheet';
+import { useConfirm } from '@/contexts/ConfirmContext';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 type EventDetail = Event & { files: EventFile[]; links: LinkRow[] };
 type SectionKey = 'basics' | 'schedule' | 'contact' | 'trailer' | 'notes' | 'link' | null;
@@ -45,6 +47,7 @@ function directionsUrl(query: string) {
 }
 
 export default function EventPage() {
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [event, setEvent] = useState<EventDetail | null>(null);
@@ -77,7 +80,7 @@ export default function EventPage() {
       </div>
     );
   }
-  if (!event) return <p className="text-sm text-muted">Loading…</p>;
+  if (!event) return <PageSkeleton rows={4} />;
 
   const isShow = event.type === 'show';
   const day = new Date(`${event.date}T12:00:00`);
@@ -88,7 +91,7 @@ export default function EventPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <header className="-mx-4 -mt-6 space-y-2 bg-ink px-5 pb-5 pt-4 text-white sm:mx-0 sm:mt-0 sm:rounded-3xl">
+      <header className="-mx-4 -mt-6 space-y-2 bg-neutral-950 px-5 pb-5 pt-4 text-white dark:border dark:border-white/10 sm:mx-0 sm:mt-0 sm:rounded-3xl">
         <Link href="/dashboard/calendar" className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-white">
           <ArrowLeftIcon className="h-4 w-4" /> Calendar
         </Link>
@@ -110,7 +113,7 @@ export default function EventPage() {
                 clickEvent.preventDefault();
                 window.open(directionsUrl(where), '_blank', 'noopener');
               }}
-              className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white text-sm font-bold text-ink"
+              className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-surface text-sm font-bold text-ink"
             >
               <MapPinIcon className="h-5 w-5" /> Directions
             </a>
@@ -215,7 +218,7 @@ export default function EventPage() {
         <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{event.notes}</p>
       </Section>
 
-      <section className="rounded-2xl border border-line bg-white p-4">
+      <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-ink">Drive links</h2>
           <button type="button" onClick={() => setEditing('link')} className="flex min-h-[36px] items-center gap-1 text-sm font-semibold text-ink">
@@ -236,7 +239,7 @@ export default function EventPage() {
                   type="button"
                   aria-label={`Remove ${link.title}`}
                   onClick={async () => {
-                    if (confirm(`Remove "${link.title}"?`)) {
+                    if (await confirm({ title: `Remove "${link.title}"?`, confirmLabel: 'Remove' })) {
                       await send(`/api/links/${link.id}`, 'DELETE');
                       await load();
                     }
@@ -254,7 +257,7 @@ export default function EventPage() {
       <button
         type="button"
         onClick={async () => {
-          if (confirm(`Delete "${event.title}"? Its uploaded maps and files are deleted too.`)) {
+          if (await confirm({ title: `Delete "${event.title}"?`, message: 'Its uploaded maps and files are deleted too.' })) {
             await send(`/api/events/${event.id}`, 'DELETE');
             router.push('/dashboard/calendar');
           }
@@ -351,7 +354,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
+    <section className="rounded-2xl border border-line bg-surface p-4">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-ink">{title}</h2>
         <button type="button" onClick={onEdit} className="min-h-[36px] px-1 text-sm font-semibold text-ink">
@@ -516,6 +519,7 @@ function ScheduleSheet({
 }
 
 function FilesSection({ eventId, files, title, onChange }: { eventId: string; files: EventFile[]; title: string; onChange: () => Promise<void> }) {
+  const confirm = useConfirm();
   const cameraInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -542,7 +546,7 @@ function FilesSection({ eventId, files, title, onChange }: { eventId: string; fi
   };
 
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
+    <section className="rounded-2xl border border-line bg-surface p-4">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-ink">{title}</h2>
         <div className="flex gap-1">
@@ -595,7 +599,7 @@ function FilesSection({ eventId, files, title, onChange }: { eventId: string; fi
                   type="button"
                   aria-label={`Delete ${file.label}`}
                   onClick={async () => {
-                    if (confirm(`Delete "${file.label}"?`)) {
+                    if (await confirm({ title: `Delete "${file.label}"?` })) {
                       await send(`/api/event-files/${file.id}`, 'DELETE');
                       await onChange();
                     }

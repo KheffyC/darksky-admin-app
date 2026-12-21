@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { NeedsAttention } from './NeedsAttention';
+import { formatTimestamp, isPastDue } from '@/lib/dates';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 type Summary = {
   totalPaid?: number | string;
@@ -60,8 +61,6 @@ export default function DashboardPage() {
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [paymentSchedules, setPaymentSchedules] = useState<PaymentSchedule[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const router = useRouter();
 
   useEffect(() => {
     Promise.all([
@@ -86,21 +85,9 @@ export default function DashboardPage() {
       });
   }, []);
 
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/dashboard/payments?search=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="rounded-[28px] border border-line bg-white px-10 py-12 text-center backdrop-blur">
-          <div className="mx-auto mb-4 h-14 w-14 animate-spin rounded-full border-2 border-line border-t-ink"></div>
-          <p className="text-base font-medium text-black">Building the latest finance snapshot...</p>
-        </div>
-      </div>
+      <PageSkeleton rows={5} />
     );
   }
 
@@ -116,10 +103,8 @@ export default function DashboardPage() {
   const expectedRevenue = totalPaid + outstanding;
   const collectionRate = expectedRevenue > 0 ? (totalPaid / expectedRevenue) * 100 : 0;
 
-  const sortedSchedules = [...paymentSchedules].sort(
-    (left, right) => new Date(left.dueDate).getTime() - new Date(right.dueDate).getTime(),
-  );
-  const upcomingSchedule = sortedSchedules.find((schedule) => new Date(schedule.dueDate) >= new Date());
+  const sortedSchedules = [...paymentSchedules].sort((left, right) => left.dueDate.localeCompare(right.dueDate));
+  const upcomingSchedule = sortedSchedules.find((schedule) => !isPastDue(schedule.dueDate));
   const nextSchedule = upcomingSchedule ?? sortedSchedules[0];
 
   const exposureMembers = ledger.filter((member) => toNumber(member.remaining) > 0);
@@ -132,8 +117,8 @@ export default function DashboardPage() {
       <div className="hidden bg-white p-8 text-black print:block">
         <div className="mb-8 border-b pb-4 text-center">
           <h1 className="mb-2 text-3xl font-bold">Dark Sky Percussion</h1>
-          <h2 className="text-xl text-neutral-600">Financial Report</h2>
-          <p className="mt-2 text-sm text-neutral-500">Generated on {new Date().toLocaleDateString()}</p>
+          <h2 className="text-xl text-muted">Financial Report</h2>
+          <p className="mt-2 text-sm text-muted">Generated on {formatTimestamp(new Date())}</p>
         </div>
 
         <div className="mb-8 grid grid-cols-2 gap-8">
@@ -182,7 +167,7 @@ export default function DashboardPage() {
           <h3 className="mb-4 border-b pb-2 text-lg font-bold">Member Details</h3>
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b-2 border-neutral-300">
+              <tr className="border-b-2 border-line-strong">
                 <th className="py-2">Name</th>
                 <th className="py-2">Section</th>
                 <th className="py-2 text-right">Tuition</th>
@@ -193,7 +178,7 @@ export default function DashboardPage() {
             </thead>
             <tbody>
               {ledger.map((member) => (
-                <tr key={member.id} className="border-b border-neutral-200">
+                <tr key={member.id} className="border-b border-line">
                   <td className="py-2 font-medium">{member.name}</td>
                   <td className="py-2">{member.section}</td>
                   <td className="py-2 text-right">{formatCurrency(toNumber(member.tuitionAmount))}</td>
@@ -209,25 +194,6 @@ export default function DashboardPage() {
 
       <div className="mx-auto max-w-3xl space-y-8 print:hidden">
         <NeedsAttention />
-
-        <form onSubmit={handleSearch}>
-          <label htmlFor="member-lookup" className="mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-muted">
-            Member lookup
-          </label>
-          <div className="relative">
-            <input
-              id="member-lookup"
-              type="text"
-              placeholder="Search members, sections, or balances"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              className="min-h-[48px] w-full rounded-2xl border border-line bg-white px-4 py-3 pl-11 text-base text-black placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
-            />
-            <svg className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-        </form>
 
         <section className="space-y-3">
           <div className="flex items-center justify-between">
@@ -265,7 +231,7 @@ function MetricCard({
   const toneClass = tone ? toneClasses[tone] : null;
 
   return (
-    <div className="rounded-[24px] border border-line bg-white p-5">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">
         {toneClass && <span className={`h-2 w-2 rounded-full ${toneClass.dot}`} />}
         {label}

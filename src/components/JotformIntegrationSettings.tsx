@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { JotformForm, JotformQuestion, FieldMapping } from '@/lib/jotform';
 import { useToastNotifications } from '@/hooks/useToastNotifications';
+import { formatTimestampWithTime } from '@/lib/dates';
 
 interface JotformIntegrationSettingsProps {
   onSave?: () => void;
@@ -257,10 +258,10 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
   ];
 
   const inputClassName =
-    'w-full rounded-xl border border-line bg-white px-4 py-3 text-black placeholder:text-muted transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+    'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
   const selectClassName =
-    'w-full rounded-xl border border-line bg-white px-4 py-3 text-black transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
-  const labelClassName = 'block text-sm font-semibold text-black';
+    'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+  const labelClassName = 'block text-sm font-semibold text-ink';
 
   return (
     <div className="space-y-8">
@@ -282,7 +283,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
               href="https://www.jotform.com/myaccount/api" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-ink underline transition-colors duration-200 hover:text-black"
+              className="text-ink underline transition-colors duration-200 hover:text-ink"
             >
               Jotform API Settings
             </a>
@@ -295,14 +296,14 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
             <button
               onClick={testConnection}
               disabled={testing || !apiKey || apiKey.includes('•')}
-              className="rounded-lg border border-ink bg-ink px-4 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+              className="rounded-full border border-ink bg-ink px-4 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
             >
               {testing ? 'Testing...' : 'Test Connection'}
             </button>
             <button
               onClick={loadForms}
               disabled={loadingForms || !connectionValid}
-              className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-black transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+              className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
             >
               {loadingForms ? 'Loading...' : 'Refresh Forms'}
             </button>
@@ -344,8 +345,8 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
 
         {/* Form Analysis Summary */}
         {analysisData && (
-          <div className="rounded-lg border border-line bg-wash p-4">
-            <h4 className="mb-2 font-semibold text-black">Form Analysis</h4>
+          <div className="rounded-2xl border border-line bg-wash p-4">
+            <h4 className="mb-2 font-semibold text-ink">Form Analysis</h4>
             <p className="text-sm text-muted">
               Found {analysisData.totalQuestionsFound} total questions, using {analysisData.filteredCount} for mapping
               {analysisData.totalQuestionsFound !== analysisData.filteredCount && 
@@ -358,14 +359,14 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
         {/* Field Mappings */}
         {questions.length > 0 && (
           <div className="space-y-4">
-            <h4 className="text-lg font-semibold tracking-[-0.03em] text-black">Field Mappings</h4>
+            <h4 className="text-lg font-semibold tracking-[-0.03em] text-ink">Field Mappings</h4>
             <div className="space-y-3">
               {fieldMappings.map((mapping, index) => (
-                <div key={index} className="flex items-center gap-3 rounded-lg border border-line bg-white p-3">
+                <div key={index} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
                   <select
                     value={mapping.jotformField}
                     onChange={(e) => updateFieldMapping(index, 'jotformField', e.target.value)}
-                    className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-black transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                    className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-ink transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                   >
                     <option value="">Select Jotform field</option>
                     {questions.map((q) => (
@@ -378,7 +379,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
                   <select
                     value={mapping.memberField}
                     onChange={(e) => updateFieldMapping(index, 'memberField', e.target.value)}
-                    className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-black transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                    className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-ink transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                   >
                     <option value="">Select member field</option>
                     {memberFields.map((field) => (
@@ -398,7 +399,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
             </div>
             <button
               onClick={addFieldMapping}
-              className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-black transition-colors duration-200 hover:bg-wash"
+              className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash"
             >
               Add Field Mapping
             </button>
@@ -408,7 +409,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
         {/* Manual Field Mapping Section */}
         {allQuestions.length > 0 && (
           <div className="space-y-4 rounded-2xl border border-line bg-wash p-6">
-            <h4 className="text-lg font-semibold tracking-[-0.03em] text-black">Manual Field Mapping</h4>
+            <h4 className="text-lg font-semibold tracking-[-0.03em] text-ink">Manual Field Mapping</h4>
             <p className="text-sm text-muted">
               Map any field from the form using its field ID. This includes fields that were filtered out automatically.
             </p>
@@ -418,7 +419,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
                 <input
                   type="text"
                   placeholder="Enter Jotform field ID (e.g., 3, 4, 5)"
-                  className="flex-1 rounded-lg border border-line bg-white px-3 py-2 text-black placeholder:text-muted transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                  className="flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted transition-colors duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                   onKeyPress={(e) => {
                     if (e.key === 'Enter') {
                       const fieldId = (e.target as HTMLInputElement).value.trim();
@@ -450,7 +451,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
                       input.value = '';
                     }
                   }}
-                  className="rounded-lg border border-ink bg-ink px-4 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+                  className="rounded-full border border-ink bg-ink px-4 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
                 >
                   Add Manual Mapping
                 </button>
@@ -459,10 +460,10 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
 
             {/* Debug Section: Show All Available Fields */}
             <details className="mt-4">
-              <summary className="cursor-pointer text-sm font-semibold text-black transition-colors duration-200 hover:text-black">
+              <summary className="cursor-pointer text-sm font-semibold text-ink transition-colors duration-200 hover:text-ink">
                 Show All Available Fields ({allQuestions.length})
               </summary>
-              <div className="mt-2 max-h-40 overflow-y-auto rounded-lg border border-line bg-white p-3">
+              <div className="mt-2 max-h-40 overflow-y-auto rounded-2xl border border-line bg-surface p-3">
                 {allQuestions.map((q) => (
                   <div key={q.qid} className="border-b border-line py-1 text-xs text-muted last:border-b-0">
                     <strong className="text-ink">ID {q.qid}:</strong> {q.text || q.type} 
@@ -475,7 +476,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
         )}
 
         {/* Integration Status */}
-        <div className="flex items-center justify-between rounded-lg border border-line bg-white p-4">
+        <div className="flex items-center justify-between rounded-2xl border border-line bg-surface p-4">
           <div>
             <label className="flex items-center">
               <input
@@ -490,12 +491,12 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
                 }}
                 className="mr-3 h-4 w-4 accent-ink"
               />
-              <span className="font-semibold text-black">Enable Integration</span>
+              <span className="font-semibold text-ink">Enable Integration</span>
             </label>
           </div>
           <div className="text-right">
             <div className="text-sm text-muted">
-              Last Sync: {lastSyncDate ? new Date(lastSyncDate).toLocaleString() : 'Never'}
+              Last Sync: {lastSyncDate ? formatTimestampWithTime(lastSyncDate) : 'Never'}
             </div>
           </div>
         </div>
@@ -548,7 +549,7 @@ export function JotformIntegrationSettings({ onSave }: JotformIntegrationSetting
                 }
               }}
               disabled={syncing || !isActive}
-              className="rounded-lg border border-ink bg-ink px-6 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+              className="rounded-full border border-ink bg-ink px-6 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
             >
               {syncing ? 'Syncing...' : 'Sync Now'}
             </button>

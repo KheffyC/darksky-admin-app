@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import PaymentCard from "@/components/PaymentCard";
+import { isPaidLate } from '@/lib/dates';
 
 export default function ReconcileView() {
   const [payments, setPayments] = useState<any[]>([]);
@@ -130,9 +131,7 @@ export default function ReconcileView() {
         if (schedule) {
           const payment = payments.find(p => p.id === paymentId);
           if (payment) {
-            const paymentDate = new Date(payment.paymentDate);
-            const dueDate = new Date(schedule.dueDate);
-            isLate = paymentDate > dueDate;
+            isLate = isPaidLate(payment.paymentDate, schedule.dueDate);
           }
         }
       }
@@ -183,7 +182,7 @@ export default function ReconcileView() {
   return (
     <div className="py-4">
         <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-black mb-3">Unmatched Payments</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-3">Unmatched Payments</h1>
            <p className="text-lg sm:text-xl text-muted">Payments range from past 30 days {` (since ${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString()})`}</p>
           <p className="text-lg sm:text-xl text-muted">Reconcile and assign payments to members</p>
         </div>
@@ -193,7 +192,7 @@ export default function ReconcileView() {
             <button 
               onClick={() => handleStripeRefresh(false)}
               disabled={loadingStripeRefresh}
-              className="bg-white text-black px-6 sm:px-10 py-4 sm:py-5 rounded-xl hover:bg-wash transition-all duration-200 font-bold flex items-center justify-center gap-4 text-base sm:text-lg border border-line disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-surface text-ink px-6 sm:px-10 py-4 sm:py-5 rounded-xl hover:bg-wash transition-all duration-200 font-bold flex items-center justify-center gap-4 text-base sm:text-lg border border-line disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loadingStripeRefresh ? (
                 <>
@@ -288,7 +287,7 @@ export default function ReconcileView() {
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: "easeOut" }}
-              className="text-center py-16 bg-white rounded-2xl border border-line"
+              className="text-center py-16 bg-surface rounded-2xl border border-line"
             >
               <motion.div 
                 className="w-24 h-24 bg-paid-solid rounded-full mx-auto mb-6 flex items-center justify-center"
@@ -313,7 +312,7 @@ export default function ReconcileView() {
                 </motion.div>
               </motion.div>
               <motion.p 
-                className="text-2xl text-black font-bold mb-3"
+                className="text-2xl text-ink font-bold mb-3"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.4 }}

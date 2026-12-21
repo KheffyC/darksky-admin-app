@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ageFromBirthday } from '@/lib/dates';
 
 export interface JotformSubmission {
   id: string;
@@ -404,14 +405,7 @@ export function parseJotformDate(value: string | Record<string, string> | undefi
 
 /** Age in whole years as of today, from a YYYY-MM-DD birthday. */
 export function calculateAge(birthday: string): number | undefined {
-  const [y, m, d] = birthday.split('-').map(Number);
-  if (!y || !m || !d) return undefined;
-  const today = new Date();
-  let age = today.getFullYear() - y;
-  if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) {
-    age--;
-  }
-  return age;
+  return ageFromBirthday(birthday) ?? undefined;
 }
 
 export default JotformService;

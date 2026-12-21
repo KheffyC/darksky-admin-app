@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import SignInModal from "@/components/SignInModal";
 import InfoModal from "@/components/InfoModal";
+import { Footer } from "@/components/Footer";
 
 const features = [
   {
@@ -198,7 +199,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
               </Link>
               <button 
                 onClick={() => setIsSignInOpen(true)}
-                className="rounded-lg border border-ink bg-ink px-6 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+                className="rounded-lg border border-ink bg-ink px-6 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
               >
                 Sign In
               </button>
@@ -221,7 +222,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
           {/* Mobile Menu */}
           {isMobileMenuOpen && (
             <div className="pb-6 md:hidden">
-              <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4">
+              <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
                 <Link href="#features" className="font-medium text-muted transition-colors hover:text-ink" onClick={() => setIsMobileMenuOpen(false)}>
                   Features
                 </Link>
@@ -233,7 +234,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
                     setIsSignInOpen(true);
                     setIsMobileMenuOpen(false);
                   }}
-                  className="rounded-lg border border-ink bg-ink px-6 py-2 text-left font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+                  className="rounded-lg border border-ink bg-ink px-6 py-2 text-left font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
                 >
                   Sign In
                 </button>
@@ -270,13 +271,13 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
               <div className="flex flex-col gap-4 sm:flex-row">
                 <Link
                   href="/dashboard"
-                  className="rounded-xl border border-ink bg-ink px-8 py-4 text-center text-lg font-bold text-white transition-colors duration-200 hover:bg-ink-hover"
+                  className="rounded-xl border border-ink bg-ink px-8 py-4 text-center text-lg font-bold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
                 >
                   Access Dashboard
                 </Link>
                 <Link
                   href="#features"
-                  className="rounded-xl border border-line bg-white px-8 py-4 text-center text-lg font-bold text-ink transition-colors duration-200 hover:bg-wash"
+                  className="rounded-xl border border-line bg-surface px-8 py-4 text-center text-lg font-bold text-ink transition-colors duration-200 hover:bg-wash"
                 >
                   Explore Features
                 </Link>
@@ -284,7 +285,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
               {stats.map((stat) => (
-                <div key={stat.label} className="rounded-2xl border border-line bg-white p-6">
+                <div key={stat.label} className="rounded-2xl border border-line bg-surface p-6">
                   <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">{stat.label}</p>
                   <p className="mt-2 text-4xl font-bold text-ink">{stat.value}</p>
                 </div>
@@ -310,7 +311,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="rounded-2xl border border-line bg-white p-8 transition-colors duration-200 hover:bg-wash"
+                className="rounded-2xl border border-line bg-surface p-8 transition-colors duration-200 hover:bg-wash"
               >
                 <div className="mb-4 inline-flex rounded-xl border border-line bg-wash px-3 py-2 text-3xl">{feature.icon}</div>
                 <h3 className="mb-4 text-2xl font-bold text-ink">{feature.title}</h3>
@@ -322,7 +323,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
       </section>
 
       {/* Stats Section */}
-      <section className="border-y border-line bg-white py-16 sm:py-20">
+      <section className="border-y border-line bg-surface py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 text-center md:grid-cols-3">
             {stats.map((stat) => (
@@ -355,33 +356,33 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {techStack.map((tech) => (
-                    <span key={tech} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink">
+                    <span key={tech} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink">
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
-              <div className="rounded-2xl border border-line bg-white p-8">
+              <div className="rounded-2xl border border-line bg-surface p-8">
                 <h3 className="mb-6 text-2xl font-bold text-ink">Key Capabilities</h3>
                 <ul className="space-y-4">
                   <li className="flex items-center text-muted">
-                    <span className="mr-3 rounded-full border border-line bg-white px-2 py-0.5 text-ink">✓</span>
+                    <span className="mr-3 rounded-full border border-line bg-surface px-2 py-0.5 text-ink">✓</span>
                     Automated payment reconciliation
                   </li>
                   <li className="flex items-center text-muted">
-                    <span className="mr-3 rounded-full border border-line bg-white px-2 py-0.5 text-ink">✓</span>
+                    <span className="mr-3 rounded-full border border-line bg-surface px-2 py-0.5 text-ink">✓</span>
                     Real-time financial reporting
                   </li>
                   <li className="flex items-center text-muted">
-                    <span className="mr-3 rounded-full border border-line bg-white px-2 py-0.5 text-ink">✓</span>
+                    <span className="mr-3 rounded-full border border-line bg-surface px-2 py-0.5 text-ink">✓</span>
                     Member database management
                   </li>
                   <li className="flex items-center text-muted">
-                    <span className="mr-3 rounded-full border border-line bg-white px-2 py-0.5 text-ink">✓</span>
+                    <span className="mr-3 rounded-full border border-line bg-surface px-2 py-0.5 text-ink">✓</span>
                     Stripe payment integration
                   </li>
                   <li className="flex items-center text-muted">
-                    <span className="mr-3 rounded-full border border-line bg-white px-2 py-0.5 text-ink">✓</span>
+                    <span className="mr-3 rounded-full border border-line bg-surface px-2 py-0.5 text-ink">✓</span>
                     Audit trail and logging
                   </li>
                 </ul>
@@ -394,7 +395,7 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
       {/* CTA Section */}
       <section className="py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-6 sm:px-6 lg:px-8 text-center">
-          <div className="rounded-2xl border border-line bg-white px-8 py-12">
+          <div className="rounded-2xl border border-line bg-surface px-8 py-12">
             <h2 className="mb-6 text-4xl font-bold text-ink md:text-5xl">
             Ready to streamline your percussion ensemble management?
             </h2>
@@ -405,13 +406,14 @@ Thanks for using DarkSky Admin Platform. Your feedback helps make it better for 
               href="mailto:kheffy.cervantez@gmail.com?subject=Interest in DarkSky Admin App&body=Hi there!%0A%0AI'm interested in your DarkSky Admin app and want to learn more about how you built it! The platform looks impressive and I'd love to know more about the technologies and approach you used.%0A%0ALooking forward to hearing from you!"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-xl border border-ink bg-ink px-8 py-4 text-lg font-bold text-white transition-colors duration-200 hover:bg-ink-hover"
+              className="inline-block rounded-xl border border-ink bg-ink px-8 py-4 text-lg font-bold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
             >
               Get Started Today
             </a>
           </div>
         </div>
       </section>
+      <Footer />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import CustomSelect from "@/components/CustomSelect";
 import { MemberPicker } from "@/components/MemberPicker";
+import { formatCalendarDate, formatTimestampWithTime, isPaidLate } from '@/lib/dates';
 
 interface PaymentCardProps {
   payment: any;
@@ -32,14 +33,14 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
   onDismissError,
 }) => {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-line">
+    <div className="bg-surface rounded-2xl p-6 border border-line">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-6">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-4 mb-2">
-            <span className="text-3xl font-bold text-black">${payment.amountPaid.toFixed(2)}</span>
+            <span className="text-3xl font-bold text-ink">${payment.amountPaid.toFixed(2)}</span>
             <span className={`status-badge inline-flex items-center px-4 py-2 text-sm rounded-full font-bold ${
               payment.stripePaymentId
-                ? "bg-white text-ink border border-line-strong"
+                ? "bg-surface text-ink border border-line-strong"
                 : "bg-canvas text-ink border border-line"
             }`}>
               {payment.stripePaymentId ? "Stripe Payment" : "Manual Payment"}
@@ -47,9 +48,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
             {scheduleSelection && scheduleSelection !== "none" && paymentSchedules.length > 0 && (() => {
               const selectedSchedule = paymentSchedules.find(s => s.id === scheduleSelection);
               if (selectedSchedule) {
-                const paymentDate = new Date(payment.paymentDate);
-                const dueDate = new Date(selectedSchedule.dueDate);
-                const isLate = paymentDate > dueDate;
+                const isLate = isPaidLate(payment.paymentDate, selectedSchedule.dueDate);
                 
                 if (isLate) {
                   return (
@@ -63,9 +62,9 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
             })()}
           </div>
           <div className="text-muted text-sm mb-1">
-            {new Date(payment.paymentDate).toLocaleString()}
+            {formatTimestampWithTime(payment.paymentDate)}
           </div>
-          <div className="text-sm text-black font-medium">
+          <div className="text-sm text-ink font-medium">
             <p className="mb-1">
               Method: {payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)}
               {payment.cardLast4 && ` (****${payment.cardLast4})`}
@@ -94,7 +93,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
                 { value: "none", label: "No payment schedule" },
                 ...paymentSchedules.map((schedule: any) => ({
                   value: schedule.id,
-                  label: `${schedule.name} - Due ${new Date(schedule.dueDate).toLocaleDateString()}`
+                  label: `${schedule.name} - Due ${formatCalendarDate(schedule.dueDate)}`
                 }))
               ]}
               placeholder="Select payment schedule..."
@@ -109,7 +108,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
               className={`flex-1 px-6 py-3 rounded-xl transition-all duration-200 font-bold border flex items-center justify-center min-w-[120px] ${
                 loading
                   ? "bg-canvas text-muted cursor-not-allowed border-line-strong"
-                  : "bg-white text-black hover:bg-wash border-line"
+                  : "bg-surface text-ink hover:bg-wash border-line"
               }`}
             >
               {loading ? (
@@ -124,7 +123,7 @@ const PaymentCard: React.FC<PaymentCardProps> = ({
             {!payment.stripePaymentId && onEdit && (
               <button
                 onClick={onEdit}
-                className="px-6 py-3 rounded-xl bg-white text-black font-bold hover:bg-wash border border-line transition-all duration-200"
+                className="px-6 py-3 rounded-xl bg-surface text-ink font-bold hover:bg-wash border border-line transition-all duration-200"
               >
                 Edit
               </button>

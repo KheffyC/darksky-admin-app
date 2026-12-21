@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { PermissionGuard, useAuth } from '@/components/auth/PermissionGuard';
 import { PERMISSIONS, ROLES, getPermissionsForRole, type Permission, type Role } from '@/lib/permissions';
 import { useToastNotifications } from '@/hooks/useToastNotifications';
+import { formatTimestamp } from '@/lib/dates';
+import { Sheet } from '@/components/ui/Sheet';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 interface User {
   id: string;
@@ -113,27 +116,22 @@ export default function UsersPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-16 w-16 animate-spin rounded-full border-b-2 border-ink"></div>
-          <p className="text-xl text-ink">Loading users...</p>
-        </div>
-      </div>
+      <PageSkeleton rows={3} />
     );
   }
 
   return (
     <PermissionGuard permission={PERMISSIONS.MANAGE_USERS}>
-      <div className="py-8 sm:py-12">
+      <div>
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="mb-3 text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">User Management</h1>
-            <p className="text-lg text-muted sm:text-xl">Manage user access and permissions</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Who can sign in</p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink">Users</h1>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 rounded-xl border border-ink bg-ink px-6 py-3 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+            className="flex min-h-[48px] items-center gap-2 rounded-full border border-ink bg-ink px-5 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -143,7 +141,7 @@ export default function UsersPage() {
         </div>
 
         {/* Filters */}
-        <div className="mb-8 rounded-2xl border border-line bg-white p-6">
+        <div className="mb-8 rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-col gap-4 sm:flex-row">
             <div className="flex-1">
               <input
@@ -151,14 +149,14 @@ export default function UsersPage() {
                 placeholder="Search users..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               />
             </div>
             <div className="sm:w-48">
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               >
                 <option value="">All Roles</option>
                 <option value={ROLES.ADMIN}>Admin</option>
@@ -170,7 +168,7 @@ export default function UsersPage() {
         </div>
 
         {/* Users Table */}
-        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-wash">
@@ -256,7 +254,7 @@ function UserRow({
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return 'Never';
-    return new Date(dateString).toLocaleDateString();
+    return formatTimestamp(dateString);
   };
 
   return (
@@ -266,7 +264,7 @@ function UserRow({
           <div className="flex items-center">
             <div className="h-10 w-10 flex-shrink-0">
               <div className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-ink">
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-on-ink">
                   {user.firstName[0]}{user.lastName[0]}
                 </span>
               </div>
@@ -275,7 +273,7 @@ function UserRow({
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 {user.firstName} {user.lastName}
                 {isCurrentUser && (
-                  <span className="rounded-full border border-line bg-white px-2 py-1 text-xs text-ink">
+                  <span className="rounded-full border border-line bg-surface px-2 py-1 text-xs text-ink">
                     You
                   </span>
                 )}
@@ -289,7 +287,7 @@ function UserRow({
             value={user.role}
             onChange={(e) => onUpdateRole(user.id, e.target.value as Role)}
             disabled={isCurrentUser || isSaving}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+            className="rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
           >
             <option value={ROLES.ADMIN}>Admin</option>
             <option value={ROLES.DIRECTOR}>Director</option>
@@ -302,8 +300,8 @@ function UserRow({
             disabled={isCurrentUser || isSaving}
             className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
               user.isActive
-                ? 'border border-ink bg-ink text-white hover:bg-ink-hover'
-                : 'border border-line-strong bg-white text-muted hover:border-ink'
+                ? 'border border-ink bg-ink text-on-ink hover:bg-ink-hover'
+                : 'border border-line-strong bg-surface text-muted hover:border-ink'
             }`}
           >
             {user.isActive ? 'Active' : 'Inactive'}
@@ -349,8 +347,8 @@ function UserRow({
                         hasFromRole
                           ? 'cursor-not-allowed border-line bg-canvas'
                           : hasPermission
-                          ? 'border-ink bg-white hover:bg-wash'
-                          : 'border-line bg-white hover:bg-wash'
+                          ? 'border-ink bg-surface hover:bg-wash'
+                          : 'border-line bg-surface hover:bg-wash'
                       }`}
                     >
                       <input
@@ -358,7 +356,7 @@ function UserRow({
                         checked={hasPermission || hasFromRole}
                         onChange={() => !hasFromRole && onTogglePermission(user.id, permission)}
                         disabled={hasFromRole || isSaving}
-                        className="h-4 w-4 rounded border-line bg-white text-ink focus:ring-2 focus:ring-ink/10 disabled:opacity-50"
+                        className="h-4 w-4 rounded border-line bg-surface text-ink focus:ring-2 focus:ring-ink/10 disabled:opacity-50"
                       />
                       <span className={`text-sm ${hasFromRole ? 'text-muted' : 'text-ink'}`}>
                         {permission.replace(/_/g, ' ').toUpperCase()}
@@ -421,20 +419,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6">
-        <div className="mb-6 flex items-center justify-between border-b border-line pb-4">
-          <h2 className="text-2xl font-bold tracking-[-0.03em] text-ink">Add New User</h2>
-          <button
-            onClick={onClose}
-            className="rounded-lg border border-line bg-white p-2 text-muted transition-colors duration-200 hover:bg-wash hover:text-ink"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
+    <Sheet title="Add New User" onClose={onClose}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -446,7 +431,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                 placeholder="John"
               />
             </div>
@@ -459,7 +444,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                 placeholder="Doe"
               />
             </div>
@@ -474,7 +459,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
               required
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               placeholder="john.doe@example.com"
             />
           </div>
@@ -486,7 +471,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
             <select
               value={formData.role}
               onChange={(e) => setFormData({ ...formData, role: e.target.value as Role })}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
             >
               <option value={ROLES.ADMIN}>Admin</option>
               <option value={ROLES.DIRECTOR}>Director</option>
@@ -510,7 +495,7 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
               autoComplete="new-password"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               placeholder="Temporary password (8+ characters)"
             />
           </div>
@@ -520,20 +505,19 @@ function AddUserModal({ onClose, onSuccess }: AddUserModalProps) {
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 rounded-xl border border-line bg-white px-4 py-3 text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+              className="flex-1 rounded-2xl border border-line bg-surface px-4 py-3 text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 rounded-xl border border-ink bg-ink px-4 py-3 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+              className="flex-1 rounded-full border border-ink bg-ink px-4 py-3 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
             >
               {loading ? 'Creating...' : 'Create User'}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Sheet>
   );
 }

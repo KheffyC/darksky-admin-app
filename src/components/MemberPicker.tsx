@@ -131,7 +131,7 @@ export function MemberPicker({
           }
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
-          className={`min-h-[48px] w-full rounded-xl border bg-white py-3 pl-11 pr-10 text-base font-medium text-ink placeholder:font-normal placeholder:text-subtle focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-canvas disabled:opacity-50 ${
+          className={`min-h-[48px] w-full rounded-xl border bg-surface py-3 pl-11 pr-10 text-base font-medium text-ink placeholder:font-normal placeholder:text-subtle focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-canvas disabled:opacity-50 ${
             error ? 'border-behind-line focus:ring-behind-line' : 'border-line focus:border-ink focus:ring-ink/10'
           }`}
         />
@@ -149,11 +149,11 @@ export function MemberPicker({
 
       <ComboboxOptions
         anchor="bottom start"
-        className="z-[70] mt-1 max-h-80 w-[var(--input-width)] min-w-[280px] overflow-y-auto rounded-xl border border-line bg-white py-1 shadow-lg empty:invisible [--anchor-gap:4px]"
+        className="z-[70] mt-1 max-h-80 w-[var(--input-width)] min-w-[280px] overflow-y-auto rounded-2xl border border-line bg-surface py-1 shadow-lg empty:invisible [--anchor-gap:4px]"
       >
         {showSuggestions && (
           <div>
-            <div className="sticky top-0 z-10 bg-ink px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white">
+            <div className="sticky top-0 z-10 bg-ink px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-on-ink">
               Likely match
             </div>
             {suggestions.map(({ member, reason }) => (

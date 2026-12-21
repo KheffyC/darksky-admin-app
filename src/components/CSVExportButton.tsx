@@ -34,7 +34,7 @@ export function CSVExportButton({
     onExportComplete?.(success);
   };
 
-  const defaultClassName = "rounded-xl border border-ink bg-ink px-6 py-3 font-semibold text-white transition-all duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted";
+  const defaultClassName = "rounded-xl border border-ink bg-ink px-6 py-3 font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted";
 
   return (
     <button

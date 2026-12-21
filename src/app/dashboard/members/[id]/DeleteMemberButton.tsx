@@ -70,7 +70,7 @@ export function DeleteMemberButton({ memberId, memberName, hasPayments }: Delete
       <button
         onClick={handleDelete}
         disabled={isDeleting}
-        className="rounded-lg border border-behind-solid bg-white px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+        className="rounded-lg border border-behind-solid bg-surface px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
       >
         Delete Member
       </button>
@@ -91,14 +91,14 @@ export function DeleteMemberButton({ memberId, memberName, hasPayments }: Delete
         <button
           onClick={handleDelete}
           disabled={isDeleting}
-          className="rounded-lg border border-behind-solid bg-white px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+          className="rounded-lg border border-behind-solid bg-surface px-4 py-2 font-semibold text-behind transition-colors duration-200 hover:bg-behind-solid hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
         >
           {isDeleting ? 'Deleting...' : 'Yes, Delete Member'}
         </button>
         <button
           onClick={cancelDelete}
           disabled={isDeleting}
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+          className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
         >
           Cancel
         </button>

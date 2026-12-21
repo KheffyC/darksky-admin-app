@@ -60,8 +60,8 @@ const SignInModal: React.FC<SignInModalProps> = ({ isOpen, onClose }) => {
     <Dialog open={isOpen} onClose={handleClose} className="relative z-50">
       <div className="fixed inset-0 bg-black/55" aria-hidden="true" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="w-full max-w-md rounded-2xl border border-line bg-white p-8">
-          <Dialog.Title className="mb-6 text-center text-2xl font-bold tracking-[-0.03em] text-ink">
+        <Dialog.Panel className="w-full max-w-md rounded-2xl border border-line bg-surface p-8">
+          <Dialog.Title className="mb-6 text-center text-lg font-semibold text-ink">
             Sign In
           </Dialog.Title>
           
@@ -80,7 +80,7 @@ const SignInModal: React.FC<SignInModalProps> = ({ isOpen, onClose }) => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email..."
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
                 disabled={isLoading}
               />
             </div>
@@ -92,7 +92,7 @@ const SignInModal: React.FC<SignInModalProps> = ({ isOpen, onClose }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password..."
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink placeholder:text-muted transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
                 disabled={isLoading}
               />
             </div>
@@ -111,7 +111,7 @@ const SignInModal: React.FC<SignInModalProps> = ({ isOpen, onClose }) => {
                     document.activeElement.blur();
                   }
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink bg-ink px-6 py-3 font-bold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink bg-ink px-6 py-3 font-bold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
               >
                 {isLoading ? (
                   <>
@@ -126,7 +126,7 @@ const SignInModal: React.FC<SignInModalProps> = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={handleClose}
                 disabled={isLoading}
-                className="w-full rounded-xl border border-line bg-white px-6 py-3 font-bold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+                className="w-full rounded-xl border border-line bg-surface px-6 py-3 font-bold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
               >
                 Cancel
               </button>

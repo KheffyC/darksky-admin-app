@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useToastNotifications } from '@/hooks/useToastNotifications';
-import { formatDisplayDate } from '@/lib/format-date';
+import { formatTimestamp } from '@/lib/dates';
 
 interface PaymentGroup {
   scheduleName: string;
@@ -49,7 +49,7 @@ export function DiscordTemplateButton({
 
     const recentPaymentText = recentPayments.length > 0
       ? `Recent payments: ${recentPayments
-          .map((payment) => `$${payment.amountPaid.toFixed(2)} on ${formatDisplayDate(payment.paymentDate, { year: 'numeric' })}`)
+          .map((payment) => `$${payment.amountPaid.toFixed(2)} on ${formatTimestamp(payment.paymentDate)}`)
           .join('; ')}.`
       : 'No payments have been recorded yet.';
 
@@ -93,7 +93,7 @@ export function DiscordTemplateButton({
   const discordContent = generateDiscordContent();
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6">
+    <div className="rounded-2xl border border-line bg-surface p-6">
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
@@ -110,13 +110,13 @@ export function DiscordTemplateButton({
         <div className="flex flex-col gap-3 sm:flex-row">
           <button
             onClick={() => setShowPreview((current) => !current)}
-            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
+            className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
           >
             {showPreview ? 'Hide Preview' : 'Preview DM'}
           </button>
           <button
             onClick={handleCopyTemplate}
-            className="rounded-lg border border-ink bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+            className="rounded-full border border-ink bg-ink px-4 py-2 text-sm font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
           >
             Copy Discord DM
           </button>
@@ -124,9 +124,9 @@ export function DiscordTemplateButton({
       </div>
 
       {showPreview && (
-        <div className="rounded-lg border border-line bg-wash p-4">
+        <div className="rounded-2xl border border-line bg-wash p-4">
           <h4 className="mb-3 font-medium text-ink">Discord DM Preview:</h4>
-          <div className="max-h-96 overflow-y-auto rounded border bg-white p-4 text-sm text-neutral-900">
+          <div className="max-h-96 overflow-y-auto rounded border bg-surface p-4 text-sm text-ink">
             <pre className="whitespace-pre-wrap font-sans">{discordContent}</pre>
           </div>
         </div>

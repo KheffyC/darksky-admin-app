@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useToastNotifications } from '@/hooks/useToastNotifications';
-import { formatDisplayDate } from '@/lib/format-date';
+import { formatTimestamp } from '@/lib/dates';
 
 interface PaymentGroup {
   scheduleName: string;
@@ -45,7 +45,7 @@ export function EmailTemplateButton({
             .sort((a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime())
             .map(payment => `
               <tr>
-                <td style="padding: 8px; border-bottom: 1px solid #eee;">${formatDisplayDate(payment.paymentDate, { year: 'numeric' })}</td>
+                <td style="padding: 8px; border-bottom: 1px solid #eee;">${formatTimestamp(payment.paymentDate)}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #eee;">$${payment.amountPaid.toFixed(2)}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #eee;">${payment.paymentMethod || 'Card'}</td>
                 <td style="padding: 8px; border-bottom: 1px solid #eee;">${payment.note || '--'}</td>
@@ -112,7 +112,7 @@ ${paymentGroups.length > 0
 ${group.scheduleName} (Total: $${groupTotal.toFixed(2)})
 ${group.payments
   .sort((a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime())
-  .map(payment => `  • ${formatDisplayDate(payment.paymentDate, { year: 'numeric' })} - $${payment.amountPaid.toFixed(2)} (${payment.paymentMethod || 'Card'})${payment.note ? ` - ${payment.note}` : ''}`)
+  .map(payment => `  • ${formatTimestamp(payment.paymentDate)} - $${payment.amountPaid.toFixed(2)} (${payment.paymentMethod || 'Card'})${payment.note ? ` - ${payment.note}` : ''}`)
   .join('\n')}
       `.trim();
     }).join('\n\n')
@@ -161,7 +161,7 @@ Director of Operations
   const emailContent = generateEmailContent();
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-white p-6">
+    <div className="mb-8 rounded-2xl border border-line bg-surface p-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
         <div>
           <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
@@ -179,19 +179,19 @@ Director of Operations
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={togglePreview}
-            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
+            className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
           >
             {showPreview ? 'Hide Preview' : 'Preview Email'}
           </button>
           <button
             onClick={handleCopyTemplate}
-            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
+            className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
           >
             Copy Template
           </button>
           <button
             onClick={handleSendEmail}
-            className="rounded-lg border border-ink bg-ink px-6 py-2 font-semibold text-white transition-all duration-200 hover:bg-ink-hover"
+            className="rounded-full border border-ink bg-ink px-6 py-2 font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover"
           >
             Open Email Client
           </button>
@@ -199,9 +199,9 @@ Director of Operations
       </div>
 
       {showPreview && (
-        <div className="mt-4 rounded-lg border border-line bg-wash p-4">
+        <div className="mt-4 rounded-2xl border border-line bg-wash p-4">
           <h4 className="mb-3 font-medium text-ink">Email Preview:</h4>
-          <div className="bg-white text-neutral-900 p-4 rounded border text-sm max-h-96 overflow-y-auto">
+          <div className="bg-surface text-ink p-4 rounded border text-sm max-h-96 overflow-y-auto">
             <pre className="whitespace-pre-wrap font-sans">{emailContent}</pre>
           </div>
         </div>

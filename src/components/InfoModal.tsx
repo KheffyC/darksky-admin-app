@@ -62,7 +62,7 @@ export default function InfoModal({ isOpen, onClose, heading, message }: InfoMod
         <div className="mt-8 flex justify-end">
           <button
             onClick={onClose}
-            className="bg-ink text-white px-6 py-2 rounded-lg hover:bg-ink-hover transition-all duration-200 font-medium"
+            className="bg-ink text-on-ink px-6 py-2 rounded-lg hover:bg-ink-hover transition-all duration-200 font-medium"
           >
             Close
           </button>

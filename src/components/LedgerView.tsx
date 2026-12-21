@@ -5,6 +5,8 @@ import { Drawer } from 'vaul';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import PaymentTable from '@/components/PaymentTable';
+import { formatCalendarDate, isPastDue } from '@/lib/dates';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -32,7 +34,7 @@ const StatusBadge = ({
     paid: "border-paid-line bg-paid-soft text-paid",
     behind: "border-behind-line bg-behind-soft text-behind",
     flag: "border-flag-line bg-flag-soft text-flag",
-    gray: "border-line bg-white text-muted"
+    gray: "border-line bg-surface text-muted"
   };
 
   const containerClasses = layout === 'desktop' 
@@ -232,24 +234,15 @@ export default function LedgerView() {
       }
       
       // No payment: only "behind" once the due date has passed
-      const due = new Date(schedule.dueDate);
-      const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      return { label: 'Unpaid', color: dueDay < today ? 'behind' : 'gray' };
+      return { label: 'Unpaid', color: isPastDue(schedule.dueDate) ? 'behind' : 'gray' };
     }
 
     // Scenario 2: No Schedule Selected (Overall Status)
     // User requested: "list the members status as 'behind' or something similar if they are under the total amount of all payment schedules"
     
     const totalScheduledPastDue = paymentSchedules.reduce((sum, s) => {
-      const due = new Date(s.dueDate);
-      const now = new Date();
-      // Compare dates only - strictly past due means due date is before today
-      const dueDate = new Date(due.getFullYear(), due.getMonth(), due.getDate());
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      
-      if (dueDate < today) {
+      // Strictly past due: the due date's Pacific day is over
+      if (isPastDue(s.dueDate)) {
         return sum + Number(s.amount || 0);
       }
       return sum;
@@ -410,12 +403,7 @@ export default function LedgerView() {
 
   if (loading) {
     return (
-      <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-ink mx-auto mb-4"></div>
-          <p className="text-xl text-muted">Loading ledger...</p>
-        </div>
-      </div>
+      <SkeletonRows rows={8} className="h-14" />
     );
   }
 
@@ -424,7 +412,7 @@ export default function LedgerView() {
         <div className="hidden sm:block mb-8">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-black mb-3">Member Ledger</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-3">Member Ledger</h1>
               <p className="text-lg sm:text-xl text-muted">Track all member payments and balances</p>
             </div>
           </div>
@@ -434,10 +422,10 @@ export default function LedgerView() {
           <div className="text-center py-20 ">
             <div className="w-24 h-24 bg-canvas rounded-full mx-auto mb-6 flex items-center justify-center">
               <div className="w-12 h-12 bg-ink rounded-full flex items-center justify-center">
-                <span className="text-white text-2xl font-bold">$</span>
+                <span className="text-on-ink text-2xl font-bold">$</span>
               </div>
             </div>
-            <p className="text-black text-2xl font-bold mb-3">No payment data found</p>
+            <p className="text-ink text-2xl font-bold mb-3">No payment data found</p>
             <p className="text-muted text-lg font-medium">Member payment data will appear here once available</p>
           </div>
         ) : (
@@ -452,13 +440,13 @@ export default function LedgerView() {
                         setLateFilter(false);
                         setSchedulePaymentStatus('');
                       }}
-                      className="w-full appearance-none rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-black focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                      className="w-full appearance-none rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                       style={{ backgroundImage: 'none' }}
                     >
                       <option value="">All Payment Schedules</option>
                       {paymentSchedules.map(schedule => (
                         <option key={schedule.id} value={schedule.id}>
-                          {schedule.name} - Due: {new Date(schedule.dueDate).toLocaleDateString()}
+                          {schedule.name} - Due: {formatCalendarDate(schedule.dueDate)}
                         </option>
                       ))}
                     </select>
@@ -469,7 +457,7 @@ export default function LedgerView() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Search members"
-                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-3 text-sm text-black placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                        className="w-full rounded-xl border border-line bg-surface py-2.5 pl-10 pr-3 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                       />
                       <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -479,7 +467,7 @@ export default function LedgerView() {
                     {hasActiveFilters ? (
                       <button
                         onClick={clearAllFilters}
-                        className="rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-black hover:bg-wash"
+                        className="rounded-2xl border border-line bg-surface px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink hover:bg-wash"
                       >
                         Clear Filters
                       </button>
@@ -496,8 +484,8 @@ export default function LedgerView() {
                         className={cn(
                           'rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200',
                           activeFilterPill === filter
-                            ? 'scale-[1.02] border-white bg-white text-neutral-900'
-                            : 'border-line bg-white text-muted hover:border-ink hover:text-black'
+                            ? 'border-ink bg-ink text-on-ink'
+                            : 'border-line bg-surface text-muted hover:border-ink hover:text-ink'
                         )}
                       >
                         {filter}
@@ -536,15 +524,15 @@ export default function LedgerView() {
                       Sorted by {sortField} ({sortOrder === 'asc' ? 'A-Z' : 'Z-A'})
                     </span>
                     {scheduleFilter && (
-                      <div className="rounded-lg border border-line bg-white px-4 py-2">
-                        <span className="font-semibold text-black">Total Paid This Schedule: </span>
+                      <div className="rounded-2xl border border-line bg-surface px-4 py-2">
+                        <span className="font-semibold text-ink">Total Paid This Schedule: </span>
                         <span className="font-bold text-ink">${calculateScheduleTotal(scheduleFilter).toFixed(2)}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-line bg-white">
+                <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           {filteredAndSortedMembers.length === 0 ? (
             <div className="p-12 text-center">
               <div className="w-16 h-16 bg-neutral-700 rounded-full mx-auto mb-4 flex items-center justify-center">
@@ -552,7 +540,7 @@ export default function LedgerView() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-black mb-2">No members found</h3>
+              <h3 className="text-xl font-bold text-ink mb-2">No members found</h3>
               <p className="text-muted">
                 {lateFilter 
                   ? "No late payments—everyone's up to date!" 
@@ -567,7 +555,7 @@ export default function LedgerView() {
                   setSchedulePaymentStatus('');
                   setLateFilter(false);
                 }}
-                className="mt-6 px-4 py-2 border border-line bg-white hover:bg-wash text-black rounded-lg font-medium transition-colors"
+                className="mt-6 px-4 py-2 border border-line bg-surface hover:bg-wash text-ink rounded-lg font-medium transition-colors"
               >
                 Clear Filters
               </button>
@@ -578,11 +566,11 @@ export default function LedgerView() {
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full table-fixed text-sm">
                   <thead>
-                    <tr className="sticky top-0 z-10 border-b border-line bg-white">
+                    <tr className="sticky top-0 z-10 border-b border-line bg-surface">
                       <th className="w-[48%] p-4 text-left text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         <button
                           onClick={() => handleSort('name')}
-                          className="flex items-center gap-2 text-black transition-colors duration-200 hover:text-muted"
+                          className="flex items-center gap-2 text-ink transition-colors duration-200 hover:text-muted"
                         >
                           Member
                           {sortField === 'name' && (
@@ -595,7 +583,7 @@ export default function LedgerView() {
                       <th className="w-[28%] p-4 text-right text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         <button
                           onClick={() => handleSort('remaining')}
-                          className="ml-auto flex items-center gap-2 text-black transition-colors duration-200 hover:text-muted"
+                          className="ml-auto flex items-center gap-2 text-ink transition-colors duration-200 hover:text-muted"
                         >
                           Balance Remaining
                           {sortField === 'remaining' && (
@@ -608,7 +596,7 @@ export default function LedgerView() {
                       <th className="w-[24%] p-4 text-center text-xs font-semibold uppercase tracking-[0.2em] text-muted">
                         <button
                           onClick={() => handleSort('status')}
-                          className="mx-auto flex items-center gap-2 text-black transition-colors duration-200 hover:text-muted"
+                          className="mx-auto flex items-center gap-2 text-ink transition-colors duration-200 hover:text-muted"
                         >
                           Status
                           {sortField === 'status' && (
@@ -627,14 +615,14 @@ export default function LedgerView() {
                           const isArchivedMember = m.archived === true || m.isActive === false;
                           return (
                         <tr
-                          className="cursor-pointer border-b border-line transition-colors duration-200 odd:bg-white even:bg-wash hover:bg-canvas"
+                          className="cursor-pointer border-b border-line transition-colors duration-200 odd:bg-surface even:bg-wash hover:bg-canvas"
                           onClick={() => toggleOpen(m.id)}
                         >
-                          <td className="p-4 text-black">
+                          <td className="p-4 text-ink">
                             <div className="flex flex-col gap-1.5">
                               <button
                                 onClick={(e) => navigateToMember(m.id, e)}
-                                className="text-left !text-xl font-bold leading-tight tracking-[-0.03em] text-black transition-colors duration-200 hover:text-black"
+                                className="text-left !text-xl font-bold leading-tight tracking-[-0.03em] text-ink transition-colors duration-200 hover:text-ink"
                               >
                                 {m.name}
                               </button>
@@ -647,7 +635,7 @@ export default function LedgerView() {
                                       Schedule paid
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-muted">
+                                    <span className="inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted">
                                       Schedule unpaid
                                     </span>
                                   )}
@@ -658,14 +646,14 @@ export default function LedgerView() {
                           <td className="p-4 text-right">
                             {isArchivedMember ? (
                               <>
-                                <p className="font-mono text-lg font-semibold tabular-nums text-black">--</p>
+                                <p className="font-mono text-lg font-semibold tabular-nums text-ink">--</p>
                                 <p className="mt-1 text-xs text-muted">Archived member</p>
                               </>
                             ) : (
                               <>
                                 <p className={cn(
                                   'font-mono text-lg font-semibold tabular-nums',
-                                  Number(m.remaining || 0) > 0 ? 'text-ink' : 'text-black'
+                                  Number(m.remaining || 0) > 0 ? 'text-ink' : 'text-ink'
                                 )}>
                                   {formatMoney(Number(m.remaining || 0))}
                                 </p>
@@ -679,7 +667,7 @@ export default function LedgerView() {
                           <td className="p-4 text-center">
                             <div className="space-y-1.5">
                               {isArchivedMember ? (
-                                <span className="inline-flex items-center rounded-full border border-black bg-black px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
+                                <span className="inline-flex items-center rounded-full border border-ink bg-ink px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-on-ink">
                                   Archived
                                 </span>
                               ) : (
@@ -728,7 +716,7 @@ export default function LedgerView() {
                     >
                       <div className="mb-3 flex items-start justify-between">
                         <div className="flex-1">
-                          <div className="text-left text-2xl font-bold leading-tight tracking-[-0.03em] text-black">
+                          <div className="text-left text-2xl font-bold leading-tight tracking-[-0.03em] text-ink">
                             {m.name}
                           </div>
                           <p className="text-muted text-sm">{m.section}</p>
@@ -739,7 +727,7 @@ export default function LedgerView() {
                                   ✓ Paid for {paymentSchedules.find(s => s.id === scheduleFilter)?.name}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs border border-line bg-white text-muted font-semibold">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs border border-line bg-surface text-muted font-semibold">
                                   ✗ Not Paid for {paymentSchedules.find(s => s.id === scheduleFilter)?.name}
                                 </span>
                               )}
@@ -749,7 +737,7 @@ export default function LedgerView() {
                         <div className="text-right">
                           <div className="text-ink font-semibold">${m.totalPaid.toFixed(2)}</div>
                           {isArchivedMember ? (
-                            <div className="font-semibold text-sm text-black">--</div>
+                            <div className="font-semibold text-sm text-ink">--</div>
                           ) : (
                             <div className="text-ink font-semibold text-sm">${m.remaining.toFixed(2)} remaining</div>
                           )}
@@ -764,7 +752,7 @@ export default function LedgerView() {
                       <div className="flex justify-between items-center">
                         <div>
                           {isArchivedMember ? (
-                            <span className="inline-flex items-center rounded-full border border-black bg-black px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
+                            <span className="inline-flex items-center rounded-full border border-ink bg-ink px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-on-ink">
                               Archived
                             </span>
                           ) : (
@@ -791,14 +779,14 @@ export default function LedgerView() {
       <Drawer.Root open={!!selectedMember} onOpenChange={(open) => !open && setSelectedMember(null)}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 bg-black/40 z-50" />
-          <Drawer.Content className="bg-white flex flex-col rounded-t-[10px] h-[90%] mt-24 fixed bottom-0 left-0 right-0 z-50 border-t border-line outline-none">
-            <div className="p-4 bg-white rounded-t-[10px] flex-1 overflow-y-auto">
+          <Drawer.Content className="bg-surface flex flex-col rounded-t-[10px] h-[90%] mt-24 fixed bottom-0 left-0 right-0 z-50 border-t border-line outline-none">
+            <div className="p-4 bg-surface rounded-t-[10px] flex-1 overflow-y-auto">
               <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-line mb-8" />
               
               {selectedMember && (
                 <div className="max-w-md mx-auto">
                   <div className="mb-8">
-                    <h2 className="text-2xl font-bold text-black mb-1">{selectedMember.name}</h2>
+                    <h2 className="text-2xl font-bold text-ink mb-1">{selectedMember.name}</h2>
                     <p className="text-muted text-lg">{selectedMember.section}</p>
                     <div className="mt-4 flex gap-4">
                       <div>
@@ -813,31 +801,31 @@ export default function LedgerView() {
                   </div>
 
                   <div className="space-y-6">
-                    <h3 className="text-lg font-semibold text-black border-b border-line pb-2">Payment Schedule</h3>
+                    <h3 className="text-lg font-semibold text-ink border-b border-line pb-2">Payment Schedule</h3>
                     <div className="relative border-l-2 border-line ml-3 space-y-8 pb-4">
                       {paymentSchedules.map((schedule, idx) => {
                         const isPaid = hasPaidForSchedule(selectedMember, schedule.id) || selectedMember.status === 'paid';
-                        const isPastDue = new Date(schedule.dueDate) < new Date() && !isPaid;
+                        const scheduleOverdue = isPastDue(schedule.dueDate) && !isPaid;
                         
                         return (
                           <div key={schedule.id} className="relative pl-8">
                             <div className={cn(
                               "absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2",
                               isPaid ? "bg-paid-solid border-paid-solid" : 
-                              isPastDue ? "bg-behind-solid border-behind-solid" : "bg-white border-line-strong"
+                              scheduleOverdue ? "bg-behind-solid border-behind-solid" : "bg-surface border-line-strong"
                             )} />
                             
                             <div className="flex justify-between items-start">
                               <div>
-                                <p className="text-black font-medium">{schedule.name}</p>
-                                <p className="text-sm text-muted">Due {new Date(schedule.dueDate).toLocaleDateString()}</p>
+                                <p className="text-ink font-medium">{schedule.name}</p>
+                                <p className="text-sm text-muted">Due {formatCalendarDate(schedule.dueDate)}</p>
                               </div>
                               <div className="text-right">
                                 <p className={cn(
                                   "font-bold",
-                                  isPaid ? "text-paid" : isPastDue ? "text-behind" : "text-muted"
+                                  isPaid ? "text-paid" : scheduleOverdue ? "text-behind" : "text-muted"
                                 )}>
-                                  {isPaid ? 'Paid' : isPastDue ? 'Overdue' : 'Pending'}
+                                  {isPaid ? 'Paid' : scheduleOverdue ? 'Overdue' : 'Pending'}
                                 </p>
                                 <p className="text-sm text-muted">${Number(schedule.amount).toFixed(2)}</p>
                               </div>
@@ -851,17 +839,17 @@ export default function LedgerView() {
               )}
             </div>
             
-            <div className="p-4 bg-white border-t border-line mt-auto">
+            <div className="p-4 bg-surface border-t border-line mt-auto">
               <div className="max-w-md mx-auto grid grid-cols-2 gap-4">
                 <button 
                   onClick={() => router.push(`/dashboard/members/${selectedMember?.id}`)}
-                  className="w-full py-3 px-4 bg-white hover:bg-wash text-black rounded-xl font-semibold transition-colors border border-line"
+                  className="w-full py-3 px-4 bg-surface hover:bg-wash text-ink rounded-xl font-semibold transition-colors border border-line"
                 >
                   View Full Profile
                 </button>
                 <button 
                   onClick={() => router.push(`/dashboard/members/${selectedMember?.id}#add-payment`)}
-                  className="w-full py-3 px-4 bg-ink hover:bg-ink-hover text-white rounded-xl font-semibold transition-colors border border-ink"
+                  className="w-full py-3 px-4 bg-ink hover:bg-ink-hover text-on-ink rounded-full font-semibold transition-colors border border-ink"
                 >
                   Add Payment
                 </button>

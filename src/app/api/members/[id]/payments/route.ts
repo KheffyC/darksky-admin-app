@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { payments, members, tuitionEditLogs } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { paymentTimestamp } from '@/lib/dates';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const body = await req.json();
@@ -27,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       id: crypto.randomUUID(),
       memberId,
       amountPaid: body.amountPaid,
-      paymentDate: new Date(body.paymentDate).toISOString(),
+      paymentDate: paymentTimestamp(body.paymentDate),
       isActive: true,
       note: body.note || 'manual',
       paymentMethod: body.paymentMethod || 'card', // Default to 'card' if not provided

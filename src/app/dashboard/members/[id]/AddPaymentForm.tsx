@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CustomSelect from '@/components/CustomSelect';
+import { formatCalendarDate, isPaidLate } from '@/lib/dates';
 
 export function AddPaymentForm({ memberId, season }: { memberId: string; season: string }) {
   const [amount, setAmount] = useState('');
@@ -40,9 +41,7 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
     if (scheduleId && scheduleId !== "none") {
       const schedule = paymentSchedules.find((s: any) => s.id === scheduleId);
       if (schedule) {
-        const paymentDate = new Date(date);
-        const dueDate = new Date(schedule.dueDate);
-        isLate = paymentDate > dueDate;
+        isLate = isPaidLate(date, schedule.dueDate);
       }
     }
 
@@ -72,8 +71,8 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-8">
-      <h3 className="mb-6 text-2xl font-bold tracking-[-0.03em] text-ink">Add Manual Payment</h3>
+    <div className="rounded-2xl border border-line bg-surface p-8">
+      <h3 className="mb-6 text-lg font-semibold text-ink">Add Manual Payment</h3>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6">
           <div>
@@ -84,7 +83,7 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
               step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               placeholder="0.00"
             />
           </div>
@@ -95,7 +94,7 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
             />
           </div>
           <div>
@@ -127,7 +126,7 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
                 { value: "none", label: "No payment schedule" },
                 ...paymentSchedules.map((schedule: any) => ({
                   value: schedule.id,
-                  label: `${schedule.name} - Due ${new Date(schedule.dueDate).toLocaleDateString()}`
+                  label: `${schedule.name} - Due ${formatCalendarDate(schedule.dueDate)}`
                 }))
               ]}
               placeholder="Select payment schedule..."
@@ -140,7 +139,7 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
                 type="text"
                 value={cardLast4}
                 onChange={(e) => setCardLast4(e.target.value)}
-                className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                 placeholder="1234"
                 maxLength={4}
                 pattern="[0-9]{4}"
@@ -154,14 +153,14 @@ export function AddPaymentForm({ memberId, season }: { memberId: string; season:
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               placeholder="Optional payment notes..."
             />
           </div>
         </div>
         <button
           type="submit"
-          className="rounded-xl border border-ink bg-ink px-8 py-4 font-bold text-white transition-all duration-200 hover:bg-ink-hover"
+          className="rounded-full border border-ink bg-ink px-8 py-4 font-bold text-on-ink transition-all duration-200 hover:bg-ink-hover"
         >
           Add Payment
         </button>

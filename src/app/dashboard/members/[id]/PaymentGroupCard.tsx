@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { formatDisplayDate } from '@/lib/format-date';
+import { formatCalendarDate, formatTimestamp, isPaidLate } from '@/lib/dates';
 
 interface Payment {
   id: string;
@@ -33,9 +33,7 @@ export function PaymentGroupCard({ group }: Props) {
   const paymentsWithLateStatus = group.payments.map(payment => {
     let isLate = false;
     if (group.schedule && group.schedule.dueDate) {
-      const paymentDate = new Date(payment.paymentDate);
-      const dueDate = new Date(group.schedule.dueDate);
-      isLate = paymentDate > dueDate;
+      isLate = isPaidLate(payment.paymentDate, group.schedule.dueDate);
     }
     return { ...payment, isLate };
   });
@@ -44,7 +42,7 @@ export function PaymentGroupCard({ group }: Props) {
   const lateCount = paymentsWithLateStatus.filter(p => p.isLate).length;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       {/* Group Header */}
       <div className="border-b border-line bg-wash p-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -52,7 +50,7 @@ export function PaymentGroupCard({ group }: Props) {
             <h3 className="text-lg font-bold tracking-[-0.03em] text-ink">{group.scheduleName}</h3>
             {group.schedule && (
               <div className="space-x-4 text-sm text-muted">
-                <span>Due: {formatDisplayDate(group.schedule.dueDate, { year: 'numeric' })}</span>
+                <span>Due: {formatCalendarDate(group.schedule.dueDate)}</span>
                 <span>Expected: ${parseFloat(group.schedule.amount).toFixed(2)}</span>
               </div>
             )}
@@ -79,7 +77,7 @@ export function PaymentGroupCard({ group }: Props) {
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="font-medium text-ink">
-                      {formatDisplayDate(payment.paymentDate, { year: 'numeric' })}
+                      {formatTimestamp(payment.paymentDate)}
                   </div>
                   <div className="font-bold text-ink">
                     ${payment.amountPaid.toFixed(2)}

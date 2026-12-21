@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { PermissionGuard, usePermission } from './auth/PermissionGuard';
 import { PERMISSIONS } from '@/lib/permissions';
 import { usePaymentNotifications } from '@/contexts/PaymentNotificationContext';
+import { isActivePath } from './Header';
 
 const ICONS = {
   home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
@@ -40,7 +41,14 @@ export function MobileNav() {
   // Close the menu after navigating
   useEffect(() => setMoreOpen(false), [pathname]);
 
-  const isActive = (path: string) => (path === '/dashboard' ? pathname === '/dashboard' : pathname === path || pathname.startsWith(`${path}/`));
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMoreOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
+
+  const isActive = (path: string) => isActivePath(pathname, path);
   const moreActive = MORE_LINKS.some((link) => isActive(link.href));
   const moreBadge = canSeePayments && unmatchedCount > 0;
 
@@ -90,21 +98,21 @@ export function MobileNav() {
         </div>
       )}
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/8 bg-neutral-950/92 pb-8 backdrop-blur-xl lg:hidden">
+      <nav aria-label="Tabs" className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/8 bg-neutral-950/92 pb-8 backdrop-blur-xl lg:hidden">
         <div className="flex h-16 items-center justify-around px-3">
-          <Link href="/dashboard" className={tabClass(isActive('/dashboard'))}>
+          <Link href="/dashboard" aria-current={isActive('/dashboard') ? 'page' : undefined} className={tabClass(isActive('/dashboard'))}>
             <NavIcon path={ICONS.home} />
             <span className="text-[10px] font-medium">Home</span>
           </Link>
-          <Link href="/dashboard/calendar" className={tabClass(isActive('/dashboard/calendar'))}>
+          <Link href="/dashboard/calendar" aria-current={isActive('/dashboard/calendar') ? 'page' : undefined} className={tabClass(isActive('/dashboard/calendar'))}>
             <NavIcon path={ICONS.calendar} />
             <span className="text-[10px] font-medium">Calendar</span>
           </Link>
-          <Link href="/dashboard/projects" className={tabClass(isActive('/dashboard/projects'))}>
+          <Link href="/dashboard/projects" aria-current={isActive('/dashboard/projects') ? 'page' : undefined} className={tabClass(isActive('/dashboard/projects'))}>
             <NavIcon path={ICONS.projects} />
             <span className="text-[10px] font-medium">Projects</span>
           </Link>
-          <Link href="/dashboard/notes" className={tabClass(isActive('/dashboard/notes'))}>
+          <Link href="/dashboard/notes" aria-current={isActive('/dashboard/notes') ? 'page' : undefined} className={tabClass(isActive('/dashboard/notes'))}>
             <NavIcon path={ICONS.notes} />
             <span className="text-[10px] font-medium">Notes</span>
           </Link>
@@ -125,7 +133,7 @@ export function MobileNav() {
             <span className="text-[10px] font-medium">More</span>
           </button>
         </div>
-      </div>
+      </nav>
     </>
   );
 }

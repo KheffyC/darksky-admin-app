@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { members, payments, paymentSchedules } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getViewingSeason } from '@/lib/current-season';
+import { isPaidLate } from '@/lib/dates';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -51,10 +52,8 @@ export async function GET(request: Request) {
       // Automatically determine if payment is late based on schedule due date
       let isLate = false;
       if (schedule && schedule.dueDate) {
-        const paymentDate = new Date(payment.paymentDate);
-        const dueDate = new Date(schedule.dueDate);
-        // Payment is late if it was made after the due date
-        isLate = paymentDate > dueDate;
+        // Late only if paid on a later Pacific day; any time on the due date counts
+        isLate = isPaidLate(payment.paymentDate, schedule.dueDate);
       }
 
       const paymentWithSchedule = {
@@ -95,9 +94,7 @@ export async function GET(request: Request) {
       if (!b.schedule) return -1;
       
       // Sort by due date descending
-      const dateA = new Date(a.schedule.dueDate).getTime();
-      const dateB = new Date(b.schedule.dueDate).getTime();
-      return dateB - dateA;
+      return String(b.schedule.dueDate).localeCompare(String(a.schedule.dueDate));
     });
 
     return {
