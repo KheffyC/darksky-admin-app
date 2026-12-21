@@ -4,6 +4,7 @@ import { events, members, paymentSchedules, payments, projects, reimbursements, 
 
 export { ORG_TIME_ZONE, addDays, pacificToday } from '@/lib/dates';
 import { addDays, pacificToday } from '@/lib/dates';
+import { getOpenLateNotices, type OpenLateNotice } from '@/lib/member-notes';
 
 export type NeedsAttention = {
   today: string;
@@ -11,7 +12,7 @@ export type NeedsAttention = {
   missedPayments: {
     // The most recent schedule whose due date has passed
     latestSchedule: { id: string; name: string; dueDate: string };
-    members: { id: string; name: string; section: string | null; paid: number; expected: number; shortBy: number }[];
+    members: { id: string; name: string; section: string | null; paid: number; expected: number; shortBy: number; lateNotice: OpenLateNotice | null }[];
   } | null;
   upcoming: { id: string; type: string; title: string; date: string; startTime: string | null; location: string | null }[];
   tasks: {
@@ -135,6 +136,8 @@ async function getMissedPayments(season: string, today: string): Promise<NeedsAt
   const paidByMember = new Map<string, number>();
   for (const row of paidRows) paidByMember.set(row.memberId, (paidByMember.get(row.memberId) ?? 0) + row.amount);
 
+  const notices = await getOpenLateNotices(memberRows.map((member) => member.id));
+
   const behind = memberRows
     .map((member) => {
       const paid = paidByMember.get(member.id) ?? 0;
@@ -147,6 +150,8 @@ async function getMissedPayments(season: string, today: string): Promise<NeedsAt
         expected,
         // Round to cents so floating-point leftovers don't flag someone who is paid up
         shortBy: Math.round((expected - paid) * 100) / 100,
+        // They told us they'd be late; shown next to their name on Home
+        lateNotice: notices.get(member.id) ?? null,
       };
     })
     .filter((member) => member.shortBy > 0)

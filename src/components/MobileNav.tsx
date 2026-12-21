@@ -24,6 +24,7 @@ function NavIcon({ path, bold = false }: { path: string; bold?: boolean }) {
 }
 
 const MORE_LINKS = [
+  { href: '/dashboard/birthdays', label: 'Birthdays', description: 'Upcoming and past birthdays this year' },
   { href: '/dashboard/reimbursements', label: 'Reimbursements', description: 'Receipts for out-of-pocket purchases' },
   { href: '/dashboard/payments', label: 'Payments', description: 'Schedules, ledger, and reconciling', permission: PERMISSIONS.VIEW_ALL_PAYMENTS },
   { href: '/dashboard/links', label: 'Links', description: 'Shortcuts into Google Drive' },

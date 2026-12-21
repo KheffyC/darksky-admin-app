@@ -6,6 +6,7 @@ import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import type { NeedsAttention as NeedsAttentionData } from '@/lib/needs-attention';
 import { addDays, formatCalendarDate, formatShortDate, formatTime, todayISO } from '@/lib/dates';
 import { useAuth } from '@/components/auth/PermissionGuard';
+import { LateNoticeBadge } from '@/components/LateNoticeBadge';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -95,6 +96,12 @@ export function NeedsAttention() {
                       Paid {currency.format(member.paid)} of {currency.format(member.expected)} due so far
                       {member.section ? ` · ${member.section}` : ''}
                     </span>
+                    {member.lateNotice && (
+                      <span className="mt-1 flex min-w-0 items-center gap-2">
+                        <LateNoticeBadge notice={member.lateNotice} />
+                        <span className="truncate text-xs text-muted">{member.lateNotice.body}</span>
+                      </span>
+                    )}
                   </span>
                   <span className="flex-none font-mono text-sm font-medium text-behind">{currency.format(member.shortBy)}</span>
                 </Link>

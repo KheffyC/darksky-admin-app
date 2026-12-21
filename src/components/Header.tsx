@@ -22,6 +22,7 @@ const PRIMARY_LINKS = [
 ];
 
 const MORE_LINKS = [
+  { href: '/dashboard/birthdays', label: 'Birthdays' },
   { href: '/dashboard/reimbursements', label: 'Reimbursements' },
   { href: '/dashboard/links', label: 'Links' },
   { href: '/dashboard/settings', label: 'Settings', permission: PERMISSIONS.MANAGE_SETTINGS },

@@ -5,6 +5,7 @@ import { Drawer } from 'vaul';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import PaymentTable from '@/components/PaymentTable';
+import { LateNoticeBadge } from '@/components/LateNoticeBadge';
 import { formatCalendarDate, isPastDue } from '@/lib/dates';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 
@@ -73,11 +74,13 @@ export default function LedgerView() {
   const [sectionFilter, setSectionFilter] = useState(searchParams.get('section') || '');
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
   const [lateFilter, setLateFilter] = useState(searchParams.get('late') === 'true');
+  // Members who told us they'd pay late (an open late notice)
+  const [noticeFilter, setNoticeFilter] = useState(false);
   const [sortField, setSortField] = useState<'name' | 'section' | 'paid' | 'remaining' | 'status'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   // Filter Pills State
-  const activeFilterPill = lateFilter ? 'Late' : 
+  const activeFilterPill = noticeFilter ? 'Paying late' : lateFilter ? 'Late' : 
     (scheduleFilter && schedulePaymentStatus === 'paid') ? 'Fully Paid' :
     (scheduleFilter && schedulePaymentStatus === 'unpaid') ? 'Unpaid' :
     (!scheduleFilter && statusFilter === 'paid') ? 'Fully Paid' :
@@ -88,6 +91,7 @@ export default function LedgerView() {
     // Reset all filters first
     setStatusFilter('');
     setLateFilter(false);
+    setNoticeFilter(false);
     if (scheduleFilter) {
       setSchedulePaymentStatus('');
     }
@@ -95,6 +99,9 @@ export default function LedgerView() {
     switch (filter) {
       case 'Late':
         setLateFilter(true);
+        break;
+      case 'Paying late':
+        setNoticeFilter(true);
         break;
       case 'Unpaid':
         if (scheduleFilter) {
@@ -290,6 +297,7 @@ export default function LedgerView() {
 
       // Late payment filter
       if (lateFilter && (!member.latePaymentsCount || member.latePaymentsCount === 0)) return false;
+      if (noticeFilter && !member.lateNotice) return false;
       
       // Payment schedule filter - now only filters if schedulePaymentStatus is set
       if (scheduleFilter && schedulePaymentStatus) {
@@ -388,6 +396,7 @@ export default function LedgerView() {
     setScheduleFilter('');
     setSchedulePaymentStatus('');
     setLateFilter(false);
+    setNoticeFilter(false);
   };
 
   const hasActiveFilters =
@@ -395,6 +404,7 @@ export default function LedgerView() {
     !!sectionFilter ||
     !!scheduleFilter ||
     !!lateFilter ||
+    noticeFilter ||
     (statusFilter && statusFilter !== 'outstanding' && statusFilter !== 'partial' && statusFilter !== 'paid');
 
   const filteredActiveMembersCount = filteredAndSortedMembers.filter(
@@ -477,7 +487,7 @@ export default function LedgerView() {
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {['All', 'Late', 'Unpaid', 'Partial', 'Fully Paid'].map((filter) => (
+                    {['All', 'Late', 'Paying late', 'Unpaid', 'Partial', 'Fully Paid'].map((filter) => (
                       <button
                         key={filter}
                         onClick={() => handleFilterPillClick(filter)}
@@ -542,7 +552,9 @@ export default function LedgerView() {
               </div>
               <h3 className="text-xl font-bold text-ink mb-2">No members found</h3>
               <p className="text-muted">
-                {lateFilter 
+                {noticeFilter
+                  ? "Nobody has an open \"paying late\" note."
+                  : lateFilter 
                   ? "No late payments—everyone's up to date!" 
                   : "Try adjusting your filters or search terms."}
               </p>
@@ -554,6 +566,7 @@ export default function LedgerView() {
                   setScheduleFilter('');
                   setSchedulePaymentStatus('');
                   setLateFilter(false);
+                  setNoticeFilter(false);
                 }}
                 className="mt-6 px-4 py-2 border border-line bg-surface hover:bg-wash text-ink rounded-lg font-medium transition-colors"
               >
@@ -680,6 +693,11 @@ export default function LedgerView() {
                               ) : !isArchivedMember ? (
                                 <span className="text-xs text-muted">On time</span>
                               ) : null}
+                              {!isArchivedMember && m.lateNotice && (
+                                <div title={m.lateNotice.body}>
+                                  <LateNoticeBadge notice={m.lateNotice} />
+                                </div>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -746,6 +764,11 @@ export default function LedgerView() {
                               {m.latePaymentsCount} late payment{m.latePaymentsCount !== 1 ? 's' : ''}
                             </div>
                           )}
+                          {!isArchivedMember && m.lateNotice && (
+                            <div className="mt-1">
+                              <LateNoticeBadge notice={m.lateNotice} />
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -788,6 +811,12 @@ export default function LedgerView() {
                   <div className="mb-8">
                     <h2 className="text-2xl font-bold text-ink mb-1">{selectedMember.name}</h2>
                     <p className="text-muted text-lg">{selectedMember.section}</p>
+                    {selectedMember.lateNotice && (
+                      <div className="mt-3 space-y-1 rounded-2xl border border-flag-line bg-flag-soft p-3">
+                        <LateNoticeBadge notice={selectedMember.lateNotice} />
+                        <p className="text-sm text-ink">{selectedMember.lateNotice.body}</p>
+                      </div>
+                    )}
                     <div className="mt-4 flex gap-4">
                       <div>
                         <p className="text-xs text-muted uppercase tracking-[0.2em]">Total Paid</p>

@@ -4,6 +4,7 @@ import { members, payments, paymentSchedules } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { getViewingSeason } from '@/lib/current-season';
 import { isPaidLate } from '@/lib/dates';
+import { getOpenLateNotices } from '@/lib/member-notes';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -107,5 +108,6 @@ export async function GET(request: Request) {
     };
   });
 
-  return NextResponse.json(data);
+  const notices = await getOpenLateNotices(data.map((member: { id: string }) => member.id));
+  return NextResponse.json(data.map((member: { id: string }) => ({ ...member, lateNotice: notices.get(member.id) ?? null })));
 }

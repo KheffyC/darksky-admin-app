@@ -8,6 +8,7 @@ import { AddPaymentForm } from './AddPaymentForm';
 import { TuitionEditor } from './TuitionEditor';
 import { PaymentGroupCard } from './PaymentGroupCard';
 import { MemberInfoEditor } from './MemberInfoEditor';
+import { MemberNotes } from './MemberNotes';
 import { ArchiveMemberButton } from './ArchiveMemberButton';
 import { DeleteMemberButton } from './DeleteMemberButton';
 import { EmailTemplateButton } from './EmailTemplateButton';
@@ -277,6 +278,8 @@ export default async function MemberProfilePage({ params }: Props) {
             remaining={remaining}
           />
         </div>
+
+        <MemberNotes memberId={memberData.id} />
 
         {/* Member Information Editor */}
         <MemberInfoEditor
