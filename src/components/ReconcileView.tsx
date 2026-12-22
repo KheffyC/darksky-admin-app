@@ -180,31 +180,28 @@ export default function ReconcileView() {
 
 
   return (
-    <div className="py-4">
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-3">Unmatched Payments</h1>
-           <p className="text-lg sm:text-xl text-muted">Payments range from past 30 days {` (since ${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString()})`}</p>
-          <p className="text-lg sm:text-xl text-muted">Reconcile and assign payments to members</p>
-        </div>
-
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button 
+    <div>
+        <div className="mb-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              Payments from the past 30 days (since {new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString()}). Assign each one to a member.
+            </p>
+            <button
+              type="button"
               onClick={() => handleStripeRefresh(false)}
               disabled={loadingStripeRefresh}
-              className="bg-surface text-ink px-6 sm:px-10 py-4 sm:py-5 rounded-xl hover:bg-wash transition-all duration-200 font-bold flex items-center justify-center gap-4 text-base sm:text-lg border border-line disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex min-h-[44px] flex-none items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-wash disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loadingStripeRefresh ? (
                 <>
-                  <div className="w-5 h-5 border-2 border-line-strong border-t-black rounded-full animate-spin"></div>
-                  Refreshing...
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-black"></div>
+                  Refreshing
                 </>
               ) : (
-                "Refresh from Stripe"
+                'Refresh from Stripe'
               )}
             </button>
           </div>
-          
           {stripeRefreshError && (
             <div className="mt-4 p-4 bg-behind-soft border border-behind-line rounded-xl text-behind flex items-center justify-between">
               <span>{stripeRefreshError}</span>

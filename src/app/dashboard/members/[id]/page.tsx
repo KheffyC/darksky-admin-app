@@ -5,15 +5,16 @@ import { eq, and, desc, ne, sql } from 'drizzle-orm';
 import { getViewingSeason } from '@/lib/current-season';
 import Link from 'next/link';
 import { AddPaymentForm } from './AddPaymentForm';
-import { TuitionEditor } from './TuitionEditor';
+import { VetSeasonsEditor } from './VetSeasonsEditor';
 import { PaymentGroupCard } from './PaymentGroupCard';
 import { MemberInfoEditor } from './MemberInfoEditor';
-import { MemberNotes } from './MemberNotes';
+import { MemberNotes } from '@/components/MemberNotes';
 import { ArchiveMemberButton } from './ArchiveMemberButton';
 import { DeleteMemberButton } from './DeleteMemberButton';
 import { EmailTemplateButton } from './EmailTemplateButton';
 import { DiscordTemplateButton } from './DiscordTemplateButton';
-import { ageFromBirthday, formatTimestamp, isPaidLate } from '@/lib/dates';
+import { ageFromBirthday } from '@/lib/dates';
+import { effectiveCompletedSeasons, priorSeasonYears } from '@/lib/vet-tuition';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -62,34 +63,6 @@ export default async function MemberProfilePage({ params }: Props) {
 
   const totalPaid = activePayments.reduce((sum, p) => sum + p.payment.amountPaid, 0);
   const remaining = memberData.tuitionAmount - totalPaid;
-  const paymentCount = activePayments.length;
-  const averagePayment = paymentCount > 0 ? totalPaid / paymentCount : 0;
-  const largestPayment = paymentCount > 0
-    ? Math.max(...activePayments.map((p) => p.payment.amountPaid))
-    : 0;
-  const paymentProgress = memberData.tuitionAmount > 0
-    ? Math.min((totalPaid / memberData.tuitionAmount) * 100, 100)
-    : 0;
-  const latePayments = activePayments.filter(({ payment, schedule }) => {
-    if (!schedule?.dueDate) return false;
-    return isPaidLate(payment.paymentDate, schedule.dueDate);
-  }).length;
-  const onTimeRate = paymentCount > 0
-    ? Math.round(((paymentCount - latePayments) / paymentCount) * 100)
-    : 100;
-  const lastPaymentDate = paymentCount > 0 ? activePayments[0].payment.paymentDate : null;
-  const paceStatus = paymentProgress >= 75
-    ? 'Ahead of pace'
-    : paymentProgress >= 40
-      ? 'On pace'
-      : 'Behind pace';
-  const riskStatus = remaining <= 0
-    ? 'Cleared'
-    : onTimeRate >= 90
-      ? 'Low risk'
-      : onTimeRate >= 70
-        ? 'Moderate risk'
-        : 'Elevated risk';
 
   // Group payments by schedule
   const groupedPayments = activePayments.reduce((groups, { payment, schedule }) => {
@@ -179,78 +152,31 @@ export default async function MemberProfilePage({ params }: Props) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-            <div className="rounded-2xl border border-line bg-wash p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Tuition</p>
-              <p className="mt-1 font-mono text-lg font-bold text-ink">${memberData.tuitionAmount.toFixed(2)}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Collected</p>
-              <p className="mt-1 font-mono text-lg font-bold text-paid">${totalPaid.toFixed(2)}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Outstanding</p>
-              <p className="mt-1 font-mono text-lg font-bold text-ink">${remaining.toFixed(2)}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Completion</p>
-              <p className="mt-1 text-lg font-bold text-ink">{Math.round(paymentProgress)}%</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Payments</p>
-              <p className="mt-1 text-lg font-bold text-ink">{paymentCount}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Avg Payment</p>
-              <p className="mt-1 font-mono text-lg font-bold text-ink">${averagePayment.toFixed(2)}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Largest</p>
-              <p className="mt-1 font-mono text-lg font-bold text-ink">${largestPayment.toFixed(2)}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">On-time Rate</p>
-              <p className="mt-1 text-lg font-bold text-ink">{onTimeRate}%</p>
-              {lastPaymentDate && (
-                <p className="mt-1 text-[11px] text-muted">Last {formatTimestamp(lastPaymentDate)}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <div className="mb-2 flex justify-between text-sm text-muted">
-              <span>Collection Progress</span>
-              <span>{Math.round(paymentProgress)}%</span>
-            </div>
-            <div className="h-3 w-full rounded-full bg-canvas">
-              <div
-                className="h-3 rounded-full bg-paid-solid transition-all duration-500"
-                style={{ width: `${paymentProgress}%` }}
-              ></div>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className={`rounded-xl border p-4 ${latePayments > 0 ? 'border-flag-line bg-flag-soft' : 'border-line bg-wash'}`}>
-              <p className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${latePayments > 0 ? 'text-flag' : 'text-muted'}`}>Delinquency Risk</p>
-              <p className={`mt-1 text-lg font-bold ${latePayments > 0 ? 'text-flag' : 'text-ink'}`}>{riskStatus}</p>
-              <p className="mt-1 text-sm text-muted">
-                {latePayments} late payment{latePayments !== 1 ? 's' : ''} out of {paymentCount} total.
+          {/* Tuition differs per member (it follows their completed seasons), so show it next to what they've paid */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-line bg-wash px-4 py-3 sm:w-fit sm:justify-start sm:gap-2">
+              <p className="text-sm text-muted">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">Collected</span>{' '}
+                <span className="font-mono text-base font-bold text-paid">${totalPaid.toFixed(2)}</span>
+              </p>
+              <p className="text-sm text-muted">
+                of <span className="font-mono font-semibold text-ink">${memberData.tuitionAmount.toFixed(2)}</span> tuition
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-wash p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Collection Trend</p>
-              <p className="mt-1 text-lg font-bold text-ink">{paceStatus}</p>
-              <p className="mt-1 text-sm text-muted">
-                {paymentCount > 0
-                  ? `${paymentCount} payments averaging $${averagePayment.toFixed(2)} each.`
-                  : 'No payments yet. Add the first payment to establish trend data.'}
-              </p>
-            </div>
+            <VetSeasonsEditor
+              memberId={memberData.id}
+              completedSeasons={effectiveCompletedSeasons(memberData)}
+              priorYears={priorSeasonYears(memberData.season)}
+              onFile={otherSeasons.map((other) => other.season)}
+              tuition={memberData.tuitionAmount}
+              vetDiscount={seasonSettings?.vetDiscount ?? 0}
+            />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        <section className="rounded-2xl border border-line bg-surface px-4 pt-3 sm:px-6">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Message templates</h2>
+          <div className="divide-y divide-line">
           <EmailTemplateButton
             memberData={{
               firstName: memberData.firstName,
@@ -277,7 +203,8 @@ export default async function MemberProfilePage({ params }: Props) {
             totalPaid={totalPaid}
             remaining={remaining}
           />
-        </div>
+          </div>
+        </section>
 
         <MemberNotes memberId={memberData.id} />
 
@@ -300,11 +227,7 @@ export default async function MemberProfilePage({ params }: Props) {
             parentPhone: memberData.parentPhone,
             previousSeasons: memberData.previousSeasons,
           }}
-          vetDiscount={seasonSettings?.vetDiscount ?? 0}
         />
-
-        {/* Tuition Editor */}
-        <TuitionEditor memberId={memberData.id} current={memberData.tuitionAmount} />
 
         {/* Payment History */}
         <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-surface">

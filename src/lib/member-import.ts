@@ -3,6 +3,7 @@ import { members, integrationSettings, importLogs, tuitionEditLogs } from '@/db/
 import { and, desc, eq, lt, sql } from 'drizzle-orm';
 import { JotformService, MemberData, FieldMapping } from './jotform';
 import { nanoid } from 'nanoid';
+import { effectiveCompletedSeasons, priorSeasonYears } from './vet-tuition';
 
 export interface ImportResult {
   success: boolean;
@@ -97,8 +98,8 @@ export class MemberImportService {
               continue;
             }
 
-            const priorSeasons = await this.getPreviousSeasons(memberData.email, memberData.season);
-            if (priorSeasons > 0) returningCount++;
+            const priorSeasons = await this.getCompletedSeasons(memberData.email, memberData.season);
+            if (priorSeasons.length > 0) returningCount++;
 
             await this.createMember(memberData, options.tuitionAmount ?? 0, priorSeasons, options.vetDiscount ?? 0);
             importedCount++;
@@ -177,20 +178,27 @@ export class MemberImportService {
   }
 
   /**
-   * Completed seasons before this one, carried forward from the person's most
-   * recent earlier record: its count (which may have been entered by hand for
-   * years before the app tracked them), plus one if they completed that season
-   * rather than being archived.
+   * Seasons completed before this one, carried forward from the person's most
+   * recent earlier record: the seasons it lists, plus that season itself if
+   * they finished it rather than being archived. Only the 5 seasons before
+   * this one count toward the vet discount.
    */
-  private async getPreviousSeasons(email: string, season: string): Promise<number> {
+  private async getCompletedSeasons(email: string, season: string): Promise<string[]> {
     const [latest] = await db
-      .select({ previousSeasons: members.previousSeasons, isActive: members.isActive })
+      .select({
+        season: members.season,
+        previousSeasons: members.previousSeasons,
+        completedSeasons: members.completedSeasons,
+        isActive: members.isActive,
+      })
       .from(members)
       .where(and(sameEmail(email), lt(members.season, season)))
       .orderBy(desc(members.season))
       .limit(1);
-    if (!latest) return 0;
-    return latest.previousSeasons + (latest.isActive ? 1 : 0);
+    if (!latest) return [];
+
+    const carried = [...effectiveCompletedSeasons(latest), ...(latest.isActive ? [latest.season] : [])];
+    return priorSeasonYears(season).filter((year) => carried.includes(year));
   }
 
   /**
@@ -199,9 +207,10 @@ export class MemberImportService {
   private async createMember(
     memberData: MemberData,
     tuitionAmount: number,
-    priorSeasons: number,
+    completedSeasons: string[],
     vetDiscount: number
   ): Promise<void> {
+    const priorSeasons = completedSeasons.length;
     const discount = priorSeasons * vetDiscount;
     const discountedTuition = Math.max(tuitionAmount - discount, 0);
     const id = nanoid();
@@ -228,6 +237,7 @@ export class MemberImportService {
       source: memberData.source,
       tuitionAmount: discountedTuition,
       previousSeasons: priorSeasons,
+      completedSeasons,
       contractSigned: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()

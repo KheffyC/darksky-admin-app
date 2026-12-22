@@ -18,9 +18,8 @@ interface MemberInfoEditorProps {
     school: string | null;
     parentEmail: string | null;
     parentPhone: string | null;
-    previousSeasons: number;
+    previousSeasons: number; // shown here; changed from the vet status pill on the top card
   };
-  vetDiscount: number;
 }
 
 type MemberInfo = MemberInfoEditorProps['currentInfo'];
@@ -39,10 +38,9 @@ const toFormData = (info: MemberInfo) => ({
   school: info.school || '',
   parentEmail: info.parentEmail || '',
   parentPhone: info.parentPhone || '',
-  previousSeasons: String(info.previousSeasons ?? 0),
 });
 
-export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberInfoEditorProps) {
+export function MemberInfoEditor({ memberId, currentInfo }: MemberInfoEditorProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{
@@ -133,9 +131,6 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
     { key: 'parentEmail', label: 'Parent/Cosigner Email', type: 'email' },
     { key: 'parentPhone', label: 'Parent/Cosigner Phone', type: 'tel' },
   ];
-
-  const previousSeasonsDelta =
-    formData.previousSeasons === '' ? 0 : Number(formData.previousSeasons) - (currentInfo.previousSeasons ?? 0);
 
   const inputClassName =
     'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/10 focus:border-ink';
@@ -262,25 +257,6 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label htmlFor="previous-seasons" className="mb-2 block text-sm font-semibold text-ink">
-                Previous Seasons with Dark Sky
-              </label>
-              <input
-                id="previous-seasons"
-                type="number"
-                min="0"
-                step="1"
-                value={formData.previousSeasons}
-                onChange={(e) => setFormData({ ...formData, previousSeasons: e.target.value })}
-                className={inputClassName}
-              />
-              <p className="mt-1 text-sm text-muted">
-                {previousSeasonsDelta !== 0 && vetDiscount > 0
-                  ? `Saving will ${previousSeasonsDelta > 0 ? 'lower' : 'raise'} tuition by $${Math.abs(previousSeasonsDelta * vetDiscount).toLocaleString()}.`
-                  : `Completed seasons before this one. Each takes $${vetDiscount.toLocaleString()} off tuition.`}
-              </p>
             </div>
           </div>
 

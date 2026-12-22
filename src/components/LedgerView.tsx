@@ -6,7 +6,8 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import PaymentTable from '@/components/PaymentTable';
 import { LateNoticeBadge } from '@/components/LateNoticeBadge';
-import { formatCalendarDate, isPastDue } from '@/lib/dates';
+import { MemberNotes } from '@/components/MemberNotes';
+import { formatCalendarDate, formatTimestamp, isPastDue } from '@/lib/dates';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 
 function cn(...inputs: ClassValue[]) {
@@ -141,6 +142,19 @@ export default function LedgerView() {
       .then(setPaymentSchedules)
       .catch(err => console.error('Error fetching payment schedules:', err));
   }, []);
+
+  // Refetch after a note is added from the drawer, so late notices show on the list and in the drawer
+  const reloadMembers = async () => {
+    try {
+      const res = await fetch('/api/members/ledger?includeArchived=true', { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = await res.json();
+      setMembers(fresh);
+      setSelectedMember((current: any) => (current ? fresh.find((m: any) => m.id === current.id) ?? current : current));
+    } catch (error) {
+      console.error('Error reloading members:', error);
+    }
+  };
 
   const toggleOpen = (id: string) => {
     setOpenMemberId(openMemberId === id ? null : id);
@@ -440,16 +454,7 @@ export default function LedgerView() {
   }
 
   return (
-    <div className="py-4">
-        <div className="hidden sm:block mb-8">
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-ink mb-3">Member Ledger</h1>
-              <p className="text-lg sm:text-xl text-muted">Track all member payments and balances</p>
-            </div>
-          </div>
-        </div>
-        
+    <div>
         {members.length === 0 ? (
           <div className="text-center py-20 ">
             <div className="w-24 h-24 bg-canvas rounded-full mx-auto mb-6 flex items-center justify-center">
@@ -852,41 +857,77 @@ export default function LedgerView() {
                     </div>
                   </div>
 
-                  <div className="space-y-6">
-                    <h3 className="text-lg font-semibold text-ink border-b border-line pb-2">Payment Schedule</h3>
-                    <div className="relative border-l-2 border-line ml-3 space-y-8 pb-4">
-                      {paymentSchedules.map((schedule, idx) => {
-                        const isPaid = hasPaidForSchedule(selectedMember, schedule.id) || selectedMember.status === 'paid';
-                        const scheduleOverdue = isPastDue(schedule.dueDate) && !isPaid;
-                        
-                        return (
-                          <div key={schedule.id} className="relative pl-8">
-                            <div className={cn(
-                              "absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2",
-                              isPaid ? "bg-paid-solid border-paid-solid" : 
-                              scheduleOverdue ? "bg-behind-solid border-behind-solid" : "bg-surface border-line-strong"
-                            )} />
-                            
-                            <div className="flex justify-between items-start">
-                              <div>
-                                <p className="text-ink font-medium">{schedule.name}</p>
-                                <p className="text-sm text-muted">Due {formatCalendarDate(schedule.dueDate)}</p>
-                              </div>
-                              <div className="text-right">
-                                <p className={cn(
-                                  "font-bold",
-                                  isPaid ? "text-paid" : scheduleOverdue ? "text-behind" : "text-muted"
-                                )}>
-                                  {isPaid ? 'Paid' : scheduleOverdue ? 'Overdue' : 'Pending'}
-                                </p>
-                                <p className="text-sm text-muted">${Number(schedule.amount).toFixed(2)}</p>
-                              </div>
+                  {(() => {
+                    // What they actually paid, newest first
+                    const actualPayments = [...(selectedMember.payments ?? [])].sort((a: any, b: any) =>
+                      String(b.paymentDate).localeCompare(String(a.paymentDate)),
+                    );
+                    // The one expected amount still worth showing: the next schedule they haven't covered
+                    const nextSchedule = selectedMember.status === 'paid'
+                      ? null
+                      : [...paymentSchedules]
+                          .sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)))
+                          .find((schedule) => !hasPaidForSchedule(selectedMember, schedule.id));
+                    const nextOverdue = nextSchedule ? isPastDue(nextSchedule.dueDate) : false;
+
+                    return (
+                      <div className="space-y-4">
+                        {nextSchedule && (
+                          <div className={cn(
+                            'flex items-center justify-between gap-3 rounded-2xl border p-3',
+                            nextOverdue ? 'border-behind-line bg-behind-soft' : 'border-line bg-wash',
+                          )}>
+                            <div className="min-w-0">
+                              <p className={cn('text-xs font-semibold uppercase tracking-[0.2em]', nextOverdue ? 'text-behind' : 'text-muted')}>
+                                {nextOverdue ? 'Overdue' : 'Next due'}
+                              </p>
+                              <p className="truncate text-sm text-ink">
+                                {nextSchedule.name} · {formatCalendarDate(nextSchedule.dueDate)}
+                              </p>
                             </div>
+                            <p className="flex-none text-sm font-semibold text-ink">${Number(nextSchedule.amount).toFixed(2)}</p>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        )}
+
+                        {nextOverdue && (
+                          <div className="border-b border-line pb-5">
+                            <MemberNotes key={selectedMember.id} memberId={selectedMember.id} variant="plain" onChange={reloadMembers} />
+                          </div>
+                        )}
+
+                        <h3 className="border-b border-line pb-2 text-lg font-semibold text-ink">
+                          Payments made
+                          <span className="ml-2 text-sm font-normal text-muted">{actualPayments.length}</span>
+                        </h3>
+
+                        {actualPayments.length === 0 ? (
+                          <p className="py-6 text-center text-sm text-muted">No payments recorded yet.</p>
+                        ) : (
+                          <ul className="divide-y divide-line">
+                            {actualPayments.map((payment: any) => (
+                              <li key={payment.id} className="flex items-start justify-between gap-3 py-3">
+                                <div className="min-w-0">
+                                  <p className="font-medium text-ink">{formatTimestamp(payment.paymentDate)}</p>
+                                  <p className="truncate text-sm text-muted">
+                                    {payment.paymentMethod
+                                      ? payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)
+                                      : 'Payment'}
+                                    {payment.cardLast4 ? ` ···${payment.cardLast4}` : ''}
+                                    {' · '}
+                                    {payment.schedule?.name ?? 'No schedule'}
+                                  </p>
+                                </div>
+                                <div className="flex-none text-right">
+                                  <p className="font-bold text-paid">${Number(payment.amountPaid).toFixed(2)}</p>
+                                  {payment.isLate && <p className="text-xs font-semibold text-flag">Late</p>}
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>

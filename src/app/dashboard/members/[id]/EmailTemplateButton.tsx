@@ -160,50 +160,33 @@ Director of Operations
 
   const emailContent = generateEmailContent();
 
+  // One compact row; the page groups it with the Discord template under "Message templates"
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-surface p-6">
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-4">
-        <div>
-          <h3 className="mb-2 flex items-center gap-2 font-semibold text-ink">
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-              <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-            </svg>
-            Email Payment Summary
-          </h3>
-          <p className="text-sm text-muted">
-            Generate a professional payment summary email for this member
-          </p>
-        </div>
-        
-        <div className="flex flex-col sm:flex-row gap-3">
-          <button
-            onClick={togglePreview}
-            className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
-          >
-            {showPreview ? 'Hide Preview' : 'Preview Email'}
+    <div className="py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <svg className="h-4 w-4 text-muted" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+          </svg>
+          Email summary
+        </p>
+        <div className="flex gap-2">
+          <button type="button" onClick={togglePreview} className="flex min-h-[36px] items-center rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-wash">
+            {showPreview ? 'Hide' : 'Preview'}
           </button>
-          <button
-            onClick={handleCopyTemplate}
-            className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
-          >
-            Copy Template
+          <button type="button" onClick={handleCopyTemplate} className="flex min-h-[36px] items-center rounded-full border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-wash">
+            Copy
           </button>
-          <button
-            onClick={handleSendEmail}
-            className="rounded-full border border-ink bg-ink px-6 py-2 font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover"
-          >
-            Open Email Client
+          <button type="button" onClick={handleSendEmail} className="flex min-h-[36px] items-center rounded-full border border-ink bg-ink px-3 text-xs font-semibold text-on-ink transition-colors hover:bg-ink-hover">
+            Open email
           </button>
         </div>
       </div>
 
       {showPreview && (
-        <div className="mt-4 rounded-2xl border border-line bg-wash p-4">
-          <h4 className="mb-3 font-medium text-ink">Email Preview:</h4>
-          <div className="bg-surface text-ink p-4 rounded border text-sm max-h-96 overflow-y-auto">
-            <pre className="whitespace-pre-wrap font-sans">{emailContent}</pre>
-          </div>
+        <div className="mt-3 max-h-96 overflow-y-auto rounded-xl border border-line bg-wash p-3 text-sm text-ink">
+          <pre className="whitespace-pre-wrap font-sans">{emailContent}</pre>
         </div>
       )}
     </div>

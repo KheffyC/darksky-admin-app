@@ -29,8 +29,11 @@ export const members = pgTable("Member", {
 	season: text().notNull(),
 	tuitionAmount: doublePrecision().default(1000).notNull(),
 	contractSigned: boolean().default(false).notNull(),
-	// Completed seasons with the ensemble before this one; drives the vet discount
+	// Completed seasons with the ensemble before this one; drives the vet discount.
+	// Always the length of completedSeasons.
 	previousSeasons: integer().default(0).notNull(),
+	// Which seasons they completed (e.g. ["2026", "2024"]), from the 5 before this one
+	completedSeasons: text().array().default(sql`'{}'::text[]`).notNull(),
 	createdAt: timestamp({ precision: 3, mode: 'string' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 	updatedAt: timestamp({ precision: 3, mode: 'string' }).notNull(),
 	isActive: boolean().default(true).notNull(),
