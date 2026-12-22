@@ -17,12 +17,23 @@ export function isMissedPaymentMonday(attention: NeedsAttention, weekdayName: st
   return weekdayName === 'Mon' && !!due && due >= addDays(attention.today, -7) && due < attention.today;
 }
 
+/** "Alex Kim", "Alex Kim & Sam Lee", or "Alex Kim, Sam Lee & Jo Park". */
+function joinNames(names: string[]) {
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+}
+
 /**
  * The push text for a day, or null when nothing needs attention (no push on quiet days).
  * Reimbursements stay on the Home page only; there are too many to be worth a push.
+ *
+ * Birthdays: one today always sends a push and leads the title by name. Later
+ * ones this week only ride along when a push is going out anyway, so a single
+ * birthday doesn't ping you all week.
  */
 export function buildDigest(attention: NeedsAttention, includeMissedPayments: boolean) {
   const parts: string[] = [];
+  const birthdaysToday = attention.birthdays.filter((birthday) => birthday.date === attention.today);
+  const birthdaysLater = attention.birthdays.filter((birthday) => birthday.date !== attention.today);
 
   const behind = attention.missedPayments?.members ?? [];
   if (includeMissedPayments && behind.length > 0) {
@@ -40,9 +51,19 @@ export function buildDigest(attention: NeedsAttention, includeMissedPayments: bo
   if (overdue > 0) parts.push(`${overdue} overdue task${overdue === 1 ? '' : 's'}`);
   if (dueSoon > 0) parts.push(`${dueSoon} task${dueSoon === 1 ? '' : 's'} due this week`);
 
-  if (parts.length === 0) return null;
-  return {
-    title: `${parts.length} thing${parts.length === 1 ? '' : 's'} need${parts.length === 1 ? 's' : ''} attention`,
-    body: parts.join(' · '),
-  };
+  if (parts.length === 0 && birthdaysToday.length === 0) return null;
+
+  const needs = parts.length > 0 ? `${parts.length} thing${parts.length === 1 ? '' : 's'} need${parts.length === 1 ? 's' : ''} attention` : '';
+  const body = [
+    ...birthdaysToday.map((birthday) => `${birthday.name} turns ${birthday.turning} today`),
+    ...parts,
+    ...(birthdaysLater.length > 0
+      ? [`Birthday${birthdaysLater.length === 1 ? '' : 's'}: ${birthdaysLater.map((birthday) => `${birthday.name} ${birthday.date === addDays(attention.today, 1) ? 'tomorrow' : weekday(birthday.date)}`).join(', ')}`]
+      : []),
+  ];
+
+  if (birthdaysToday.length === 0) return { title: needs, body: body.join(' · ') };
+  const names = joinNames(birthdaysToday.map((birthday) => birthday.name));
+  const birthdayTitle = birthdaysToday.length === 1 ? `🎂 ${names}'s birthday today` : `🎂 Birthdays today: ${names}`;
+  return { title: needs ? `${birthdayTitle} · ${needs}` : birthdayTitle, body: body.join(' · ') };
 }
