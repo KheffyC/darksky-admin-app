@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
+import { CakeIcon, CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import type { NeedsAttention as NeedsAttentionData } from '@/lib/needs-attention';
 import { addDays, formatCalendarDate, formatShortDate, formatTime, todayISO } from '@/lib/dates';
 import { useAuth } from '@/components/auth/PermissionGuard';
@@ -173,6 +173,38 @@ export function NeedsAttention() {
                 <span className={`flex-none text-sm ${task.overdue ? 'font-bold text-behind' : 'text-muted'}`}>
                   {task.overdue ? `Overdue · ${formatShortDate(task.dueDate)}` : dayLabel(task.dueDate, data.today)}
                 </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {data.birthdays.length > 0 && (
+        <section className="rounded-2xl border border-line bg-surface p-4">
+          <div className="mb-1 flex items-center justify-between">
+            <h2 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-ink">
+              <CakeIcon className="h-4 w-4" aria-hidden="true" />
+              Birthdays this week
+            </h2>
+            <Link href="/dashboard/birthdays" className="text-sm font-semibold text-ink">
+              All birthdays
+            </Link>
+          </div>
+          <ul className="divide-y divide-line">
+            {data.birthdays.map((birthday) => (
+              <li key={birthday.id}>
+                <Link href={`/dashboard/members/${birthday.id}`} className="flex min-h-[48px] items-center justify-between gap-3 py-1.5">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-ink">{birthday.name}</span>
+                    <span className="block truncate text-xs text-muted">
+                      Turns {birthday.turning}
+                      {birthday.section ? ` · ${birthday.section}` : ''}
+                    </span>
+                  </span>
+                  <span className={`flex-none text-sm ${birthday.date === data.today ? 'font-bold text-ink' : 'text-muted'}`}>
+                    {dayLabel(birthday.date, data.today)}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
