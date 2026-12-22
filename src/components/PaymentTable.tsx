@@ -34,6 +34,8 @@ interface PaymentTableProps {
   payments: Payment[];
   paymentGroups?: PaymentGroup[];
   onUnassign: (paymentId: string) => void;
+  // Covered by everything the member paid, including extra toward earlier schedules
+  isScheduleCovered?: (scheduleId: string) => boolean;
 }
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
@@ -48,7 +50,7 @@ function formatCurrency(value: number) {
 }
 
 
-const PaymentTable: React.FC<PaymentTableProps> = ({ payments, paymentGroups, onUnassign }) => {
+const PaymentTable: React.FC<PaymentTableProps> = ({ payments, paymentGroups, onUnassign, isScheduleCovered }) => {
   // If we have payment groups, show grouped view
   if (paymentGroups && paymentGroups.length > 0) {
     return (
@@ -57,8 +59,9 @@ const PaymentTable: React.FC<PaymentTableProps> = ({ payments, paymentGroups, on
           const groupTotal = group.payments.reduce((sum, p) => sum + p.amountPaid, 0);
           const lateCount = group.payments.filter((p) => p.isLate).length;
           const expected = Number(group.schedule?.amount || 0);
-          const remaining = Math.max(0, expected - groupTotal);
-          const isComplete = expected > 0 && groupTotal >= expected;
+          const coveredEarlier = !!group.schedule?.id && groupTotal < expected && !!isScheduleCovered?.(group.schedule.id);
+          const remaining = coveredEarlier ? 0 : Math.max(0, expected - groupTotal);
+          const isComplete = (expected > 0 && groupTotal >= expected) || coveredEarlier;
 
           return (
             <div key={group.schedule?.id || 'unassigned'} className="overflow-hidden rounded-2xl border border-line-strong bg-surface">
@@ -71,6 +74,7 @@ const PaymentTable: React.FC<PaymentTableProps> = ({ payments, paymentGroups, on
                       <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted sm:text-sm">
                         <span>Due {formatCalendarDate(group.schedule.dueDate)}</span>
                         <span>Expected {formatCurrency(expected)}</span>
+                        {coveredEarlier && <span className="text-paid">Rest covered by earlier payments</span>}
                       </div>
                     )}
                   </div>

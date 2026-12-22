@@ -183,11 +183,35 @@ export default function LedgerView() {
     return termIndex === cleanTerm.length;
   };
 
-  // Helper function to check if member paid for a specific schedule
-  const hasPaidForSchedule = (member: any, scheduleId: string) => {
-    return member.paymentGroups?.some((group: any) => 
-      group.schedule?.id === scheduleId
+  /**
+   * How much of one schedule a member has covered. Everything they've paid
+   * counts toward the schedules in due-date order, whichever schedule each
+   * payment was assigned to, so paying extra early covers later schedules.
+   * Like the overall status, a reduced tuition comes off the last schedules.
+   */
+  const getScheduleCoverage = (member: any, scheduleId: string) => {
+    const ordered = [...paymentSchedules].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
+    const index = ordered.findIndex((schedule) => schedule.id === scheduleId);
+    const tuition = Number(member.tuitionAmount || 0);
+    const totalPaid = Number(member.totalPaid || 0);
+    if (index === -1) return { share: 0, covered: 0, assigned: 0 };
+
+    const dueBefore = Math.min(
+      tuition,
+      ordered.slice(0, index).reduce((sum, schedule) => sum + Number(schedule.amount || 0), 0),
     );
+    const share = Math.max(0, Math.min(Number(ordered[index].amount || 0), tuition - dueBefore));
+    // Round to cents so floating-point leftovers don't leave a schedule a penny short
+    const covered = Math.round(Math.max(0, Math.min(share, totalPaid - dueBefore)) * 100) / 100;
+    const assigned = (member.paymentGroups?.find((group: any) => group.schedule?.id === scheduleId)?.payments ?? [])
+      .reduce((sum: number, payment: any) => sum + Number(payment.amountPaid || 0), 0);
+    return { share, covered, assigned };
+  };
+
+  // Paid for a schedule once their running total covers it (see getScheduleCoverage)
+  const hasPaidForSchedule = (member: any, scheduleId: string) => {
+    const { share, covered } = getScheduleCoverage(member, scheduleId);
+    return covered >= share;
   };
 
   // Calculate total amount paid for a specific payment schedule
@@ -218,21 +242,18 @@ export default function LedgerView() {
       const schedule = paymentSchedules.find(s => s.id === scheduleFilter);
       if (!schedule) return { label: 'Unknown', color: 'gray' };
 
-      const scheduleGroup = member.paymentGroups?.find((group: any) => 
-        group.schedule?.id === scheduleFilter
-      );
-      
-      const amountPaid = scheduleGroup?.payments?.reduce((sum: number, p: any) => sum + Number(p.amountPaid || 0), 0) || 0;
-      const scheduleAmount = Number(schedule.amount || 0);
-      const remaining = Math.max(0, scheduleAmount - amountPaid);
-      
-      // Check if fully paid
-      if (amountPaid >= scheduleAmount || member.status === 'paid') {
-        return { label: 'Paid', color: 'paid' };
+      const { share, covered, assigned } = getScheduleCoverage(member, scheduleFilter);
+      const remaining = Math.max(0, share - covered);
+
+      // Fully covered, counting extra paid toward earlier schedules
+      if (covered >= share || member.status === 'paid') {
+        return assigned < share && member.status !== 'paid'
+          ? { label: 'Paid', subLabel: 'Covered by earlier payments', color: 'paid' }
+          : { label: 'Paid', color: 'paid' };
       }
-      
+
       // Partial payment
-      if (amountPaid > 0) {
+      if (covered > 0) {
         return { 
           label: 'Partial', 
           subLabel: `$${remaining.toFixed(2)} left`, 
@@ -301,6 +322,7 @@ export default function LedgerView() {
       
       // Payment schedule filter - now only filters if schedulePaymentStatus is set
       if (scheduleFilter && schedulePaymentStatus) {
+        // Covered counts payments made toward earlier schedules too
         const hasPaymentForSchedule = hasPaidForSchedule(member, scheduleFilter);
         const isPaidInFull = member.status === 'paid';
         
@@ -711,6 +733,7 @@ export default function LedgerView() {
                                 payments={m.payments} 
                                 paymentGroups={m.paymentGroups}
                                 onUnassign={handleUnassign} 
+                                isScheduleCovered={(scheduleId) => hasPaidForSchedule(m, scheduleId)}
                               />
                             </td>
                           </tr>
