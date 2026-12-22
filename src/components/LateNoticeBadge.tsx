@@ -2,18 +2,18 @@ import { formatShortDate, todayISO } from '@/lib/dates';
 
 type Notice = { promisedBy: string | null };
 
-/** "Paying late · by Oct 10", or red once that date has passed without the note being resolved. */
+/** "Pays by Oct 10", or red "Missed Oct 10" once that date passes without the note being resolved. Never wraps. */
 export function LateNoticeBadge({ notice }: { notice: Notice }) {
   const missed = !!notice.promisedBy && notice.promisedBy < todayISO();
   const label = notice.promisedBy
     ? missed
-      ? `Promised ${formatShortDate(notice.promisedBy)} · not resolved`
-      : `Paying late · by ${formatShortDate(notice.promisedBy)}`
+      ? `Missed ${formatShortDate(notice.promisedBy)}`
+      : `Pays by ${formatShortDate(notice.promisedBy)}`
     : 'Paying late';
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+      className={`inline-flex flex-none items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
         missed ? 'border-behind-line bg-behind-soft text-behind' : 'border-flag-line bg-flag-soft text-flag'
       }`}
     >
