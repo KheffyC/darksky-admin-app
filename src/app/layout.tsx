@@ -6,6 +6,7 @@ import { ConfirmProvider } from "@/contexts/ConfirmContext";
 import { ToastContainer } from "@/components/ToastContainer";
 import { auth } from "@/lib/auth";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
+import { DatePickerOnClick } from "@/components/DatePickerOnClick";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,6 +52,7 @@ export default async function RootLayout({
             <ConfirmProvider>
               {children}
               <ToastContainer />
+              <DatePickerOnClick />
             </ConfirmProvider>
           </ToastProvider>
         </SessionProviderWrapper>
