@@ -8,10 +8,12 @@ import { AddPaymentForm } from './AddPaymentForm';
 import { TuitionEditor } from './TuitionEditor';
 import { PaymentGroupCard } from './PaymentGroupCard';
 import { MemberInfoEditor } from './MemberInfoEditor';
+import { MemberNotes } from './MemberNotes';
 import { ArchiveMemberButton } from './ArchiveMemberButton';
 import { DeleteMemberButton } from './DeleteMemberButton';
 import { EmailTemplateButton } from './EmailTemplateButton';
 import { DiscordTemplateButton } from './DiscordTemplateButton';
+import { ageFromBirthday, formatTimestamp, isPaidLate } from '@/lib/dates';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -70,7 +72,7 @@ export default async function MemberProfilePage({ params }: Props) {
     : 0;
   const latePayments = activePayments.filter(({ payment, schedule }) => {
     if (!schedule?.dueDate) return false;
-    return new Date(payment.paymentDate) > new Date(schedule.dueDate);
+    return isPaidLate(payment.paymentDate, schedule.dueDate);
   }).length;
   const onTimeRate = paymentCount > 0
     ? Math.round(((paymentCount - latePayments) / paymentCount) * 100)
@@ -108,23 +110,10 @@ export default async function MemberProfilePage({ params }: Props) {
 
   const paymentGroups = Object.values(groupedPayments);
 
-  // Calculate age if birthday exists
-  const calculateAge = (birthday: string | null) => {
-    if (!birthday) return null;
-    const birthDate = new Date(birthday);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
-  const age = calculateAge(memberData.birthday);
+  const age = ageFromBirthday(memberData.birthday);
 
   return (
-    <div className="py-8 sm:py-12">
+    <div>
       <div className="space-y-8">
         {isPastSeason && (
           <div className="rounded-xl border border-flag-line bg-flag-soft px-4 py-3 text-sm text-flag">
@@ -133,7 +122,7 @@ export default async function MemberProfilePage({ params }: Props) {
         )}
 
         {/* Report Header */}
-        <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Member Financial Report</p>
@@ -153,12 +142,12 @@ export default async function MemberProfilePage({ params }: Props) {
                   </span>
                 )}
                 {isReturning && (
-                  <span className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
+                  <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-ink">
                     Returning
                   </span>
                 )}
                 {!memberData.isActive && (
-                  <span className="rounded-full border border-black bg-black px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
+                  <span className="rounded-full border border-ink bg-ink px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-on-ink">
                     Archived
                   </span>
                 )}
@@ -184,46 +173,46 @@ export default async function MemberProfilePage({ params }: Props) {
             </div>
             <Link
               href="/dashboard/payments"
-              className="inline-flex items-center gap-3 rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:bg-wash sm:text-base"
+              className="inline-flex items-center gap-3 rounded-2xl border border-line bg-surface px-6 py-3 text-sm font-semibold text-ink transition-all duration-200 hover:bg-wash sm:text-base"
             >
               ← Back to Member Ledger
             </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
-            <div className="rounded-xl border border-line bg-wash p-3">
+            <div className="rounded-2xl border border-line bg-wash p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Tuition</p>
               <p className="mt-1 font-mono text-lg font-bold text-ink">${memberData.tuitionAmount.toFixed(2)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Collected</p>
               <p className="mt-1 font-mono text-lg font-bold text-paid">${totalPaid.toFixed(2)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Outstanding</p>
               <p className="mt-1 font-mono text-lg font-bold text-ink">${remaining.toFixed(2)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Completion</p>
               <p className="mt-1 text-lg font-bold text-ink">{Math.round(paymentProgress)}%</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Payments</p>
               <p className="mt-1 text-lg font-bold text-ink">{paymentCount}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Avg Payment</p>
               <p className="mt-1 font-mono text-lg font-bold text-ink">${averagePayment.toFixed(2)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Largest</p>
               <p className="mt-1 font-mono text-lg font-bold text-ink">${largestPayment.toFixed(2)}</p>
             </div>
-            <div className="rounded-xl border border-line bg-white p-3">
+            <div className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">On-time Rate</p>
               <p className="mt-1 text-lg font-bold text-ink">{onTimeRate}%</p>
               {lastPaymentDate && (
-                <p className="mt-1 text-[11px] text-muted">Last {new Date(lastPaymentDate).toLocaleDateString()}</p>
+                <p className="mt-1 text-[11px] text-muted">Last {formatTimestamp(lastPaymentDate)}</p>
               )}
             </div>
           </div>
@@ -249,7 +238,7 @@ export default async function MemberProfilePage({ params }: Props) {
                 {latePayments} late payment{latePayments !== 1 ? 's' : ''} out of {paymentCount} total.
               </p>
             </div>
-            <div className="rounded-xl border border-line bg-wash p-4">
+            <div className="rounded-2xl border border-line bg-wash p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Collection Trend</p>
               <p className="mt-1 text-lg font-bold text-ink">{paceStatus}</p>
               <p className="mt-1 text-sm text-muted">
@@ -290,6 +279,8 @@ export default async function MemberProfilePage({ params }: Props) {
           />
         </div>
 
+        <MemberNotes memberId={memberData.id} />
+
         {/* Member Information Editor */}
         <MemberInfoEditor
           memberId={memberData.id}
@@ -316,7 +307,7 @@ export default async function MemberProfilePage({ params }: Props) {
         <TuitionEditor memberId={memberData.id} current={memberData.tuitionAmount} />
 
         {/* Payment History */}
-        <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="mb-8 overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="border-b border-line p-4 sm:p-6">
             <h2 className="text-xl font-bold tracking-[-0.03em] text-ink sm:text-2xl">Payment History</h2>
             {activePayments.length > 0 && (
@@ -350,7 +341,7 @@ export default async function MemberProfilePage({ params }: Props) {
             <AddPaymentForm memberId={memberData.id} season={memberData.season} />
           </div>
         ) : (
-          <div className="mb-8 rounded-2xl border border-neutral-300 bg-neutral-100 p-6 sm:p-8">
+          <div className="mb-8 rounded-2xl border border-line-strong bg-canvas p-6 sm:p-8">
             <h3 className="mb-2 text-xl font-bold tracking-[-0.03em] text-ink">Payments Locked</h3>
             <p className="text-sm text-muted">
               This member is archived, so no new payments can be added. Their existing payment history remains available above.
@@ -359,7 +350,7 @@ export default async function MemberProfilePage({ params }: Props) {
         )}
 
         {/* Delete Member Section */}
-        <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+        <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
           <p className="mb-4 text-sm text-muted">
             {memberData.isActive
               ? "Archive this member to remove them from active tracking. Permanent delete is only available when there are no payments on record."

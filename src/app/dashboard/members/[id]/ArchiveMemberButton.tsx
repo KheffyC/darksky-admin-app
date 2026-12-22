@@ -57,7 +57,7 @@ export function ArchiveMemberButton({ memberId, memberName }: ArchiveMemberButto
       <button
         onClick={handleArchive}
         disabled={isArchiving}
-        className="rounded-lg border border-line-strong bg-white px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+        className="rounded-2xl border border-line-strong bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
       >
         Archive Member
       </button>
@@ -66,7 +66,7 @@ export function ArchiveMemberButton({ memberId, memberName }: ArchiveMemberButto
 
   return (
     <div className="space-y-3">
-      <div className="rounded-lg border border-line bg-wash p-3">
+      <div className="rounded-2xl border border-line bg-wash p-3">
         <p className="text-sm font-semibold text-ink">
           Archive <span className="font-bold">{memberName}</span>?
         </p>
@@ -78,14 +78,14 @@ export function ArchiveMemberButton({ memberId, memberName }: ArchiveMemberButto
         <button
           onClick={handleArchive}
           disabled={isArchiving}
-          className="rounded-lg border border-line-strong bg-white px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+          className="rounded-2xl border border-line-strong bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:border-ink disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
         >
           {isArchiving ? 'Archiving...' : 'Yes, Archive Member'}
         </button>
         <button
           onClick={cancelArchive}
           disabled={isArchiving}
-          className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+          className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
         >
           Cancel
         </button>

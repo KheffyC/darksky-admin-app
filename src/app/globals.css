@@ -15,6 +15,11 @@
  *
  * Each status has four steps: text (default), -soft (tinted background),
  * -line (border), -solid (dots, bars, fills).
+ *
+ * Dark mode follows the phone or computer setting. It swaps these same tokens,
+ * so "ink" becomes near-white and buttons invert. Use bg-surface rather than
+ * bg-white, and text-on-ink on anything filled with bg-ink. Show cards use
+ * bg-neutral-950 on purpose: they stay black in both modes.
  */
 @theme {
   --color-ink: #0a0a0a;
@@ -25,6 +30,8 @@
   --color-line-strong: #d4d4d4;
   --color-canvas: #f5f5f5;
   --color-wash: #fafafa;
+  --color-surface: #ffffff; /* cards, sheets, inputs */
+  --color-on-ink: #ffffff; /* text on black buttons and selected states */
 
   --color-paid: #15803d;
   --color-paid-soft: #f0fdf4;
@@ -43,6 +50,7 @@
 }
 
 :root {
+  color-scheme: light dark;
   --font-primary: 'Helvetica Neue', Helvetica, Arimo, Arial, system-ui, sans-serif;
   --background: var(--color-canvas);
   --foreground: var(--color-ink);
@@ -92,7 +100,53 @@ body {
 
   ::selection {
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
+  }
+
+  /* Keyboard focus ring on every control; mouse and touch clicks don't show it */
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  header :where(a, button, select):focus-visible,
+  nav :where(a, button):focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #f5f5f5;
+    --color-ink-hover: #d4d4d4;
+    --color-muted: #a3a3a3;
+    --color-subtle: #737373;
+    --color-line: #262626;
+    --color-line-strong: #3a3a3a;
+    --color-canvas: #0a0a0a;
+    --color-wash: #141414;
+    --color-surface: #171717;
+    --color-on-ink: #0a0a0a;
+
+    --color-paid: #4ade80;
+    --color-paid-soft: #0b2414;
+    --color-paid-line: #166534;
+    --color-paid-solid: #22c55e;
+
+    --color-behind: #f87171;
+    --color-behind-soft: #2a0f0f;
+    --color-behind-line: #7f1d1d;
+    --color-behind-solid: #ef4444;
+
+    --color-flag: #fbbf24;
+    --color-flag-soft: #261a05;
+    --color-flag-line: #78350f;
+    --color-flag-solid: #f59e0b;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
   }
 }
 

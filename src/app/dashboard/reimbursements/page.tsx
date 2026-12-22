@@ -7,6 +7,8 @@ import type { Reimbursement } from '@/db/schema';
 import { Sheet, inputClass, labelClass, labelTextClass } from '@/components/ui/Sheet';
 import { formatShortDate, todayISO } from '@/lib/dates';
 import { fileUrl, uploadFile } from '@/lib/upload-client';
+import { useConfirm } from '@/contexts/ConfirmContext';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 type Row = Reimbursement & { paidByName: string };
 type UserOption = { id: string; name: string; firstName: string };
@@ -25,6 +27,7 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 
 
 export default function ReimbursementsPage() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
   const [people, setPeople] = useState<UserOption[]>([]);
@@ -67,7 +70,7 @@ export default function ReimbursementsPage() {
     setForm({ paidBy: user?.id ?? people[0]?.id ?? '', amount: '', description: '', purchasedOn: todayISO(), receiptPath: null });
 
   const remove = async (row: Row) => {
-    if (!confirm(`Delete "${row.description}"? The receipt photo is deleted too.`)) return;
+    if (!(await confirm({ title: `Delete "${row.description}"?`, message: 'The receipt photo is deleted too.' }))) return;
     await fetch(`/api/reimbursements/${row.id}`, { method: 'DELETE' });
     await load();
   };
@@ -91,7 +94,7 @@ export default function ReimbursementsPage() {
         <button
           type="button"
           onClick={openNew}
-          className="hidden min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover lg:flex"
+          className="hidden min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-ink-hover lg:flex"
         >
           <CameraIcon className="h-5 w-5" /> Add receipt
         </button>
@@ -99,7 +102,7 @@ export default function ReimbursementsPage() {
 
       <div className="grid grid-cols-2 gap-3">
         {owedByPerson.map(([id, entry]) => (
-          <div key={id} className="rounded-2xl border border-line bg-white p-4">
+          <div key={id} className="rounded-2xl border border-line bg-surface p-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted">Owed to {entry.name}</p>
             <p className="mt-1 font-mono text-2xl font-medium text-ink">{currency.format(entry.total)}</p>
             <p className="text-xs text-muted">
@@ -118,7 +121,7 @@ export default function ReimbursementsPage() {
             aria-selected={tab === value}
             onClick={() => setTab(value)}
             className={`min-h-[40px] flex-1 rounded-full text-sm font-semibold transition ${
-              tab === value ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
+              tab === value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
             }`}
           >
             {value === 'owed' ? `Owed (${owed.length})` : `Paid back (${reimbursed.length})`}
@@ -127,16 +130,16 @@ export default function ReimbursementsPage() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <SkeletonRows rows={4} />
       ) : visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong bg-white p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
           <p className="font-semibold text-ink">{tab === 'owed' ? 'Nobody is owed anything' : 'Nothing paid back yet'}</p>
           {tab === 'owed' && <p className="mt-1 text-sm text-muted">Snap a receipt when you buy something for the group.</p>}
         </div>
       ) : (
         <ul className="space-y-3">
           {visible.map((row) => (
-            <li key={row.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <li key={row.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
               <ReceiptThumb pathname={row.receiptPath} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold text-ink">{row.description}</p>
@@ -200,7 +203,7 @@ export default function ReimbursementsPage() {
       <button
         type="button"
         onClick={openNew}
-        className="fixed bottom-28 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-full border border-ink bg-ink px-5 text-sm font-semibold text-white shadow-lg lg:hidden"
+        className="fixed bottom-28 right-4 z-40 flex min-h-[52px] items-center gap-2 rounded-full border border-ink bg-ink px-5 text-sm font-semibold text-on-ink shadow-lg lg:hidden"
       >
         <CameraIcon className="h-5 w-5" /> Add receipt
       </button>
@@ -346,14 +349,14 @@ function ReceiptForm({
           <button
             type="button"
             onClick={() => cameraInput.current?.click()}
-            className="flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ink bg-ink text-sm font-semibold text-white"
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-ink bg-ink text-sm font-semibold text-on-ink"
           >
             <CameraIcon className="h-5 w-5" /> {preview ? 'Retake' : 'Take photo'}
           </button>
           <button
             type="button"
             onClick={() => fileInput.current?.click()}
-            className="min-h-[44px] rounded-full border border-line-strong bg-white text-sm font-semibold text-ink"
+            className="min-h-[44px] rounded-full border border-line-strong bg-surface text-sm font-semibold text-ink"
           >
             Choose file
           </button>
@@ -405,7 +408,7 @@ function ReceiptForm({
                 aria-pressed={form.paidBy === person.id}
                 onClick={() => setForm({ ...form, paidBy: person.id })}
                 className={`min-h-[44px] rounded-full border text-sm font-semibold ${
-                  form.paidBy === person.id ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink'
+                  form.paidBy === person.id ? 'border-ink bg-ink text-on-ink' : 'border-line-strong bg-surface text-ink'
                 }`}
               >
                 {person.firstName}
@@ -419,7 +422,7 @@ function ReceiptForm({
         <button
           type="submit"
           disabled={saving || uploading}
-          className="min-h-[52px] w-full rounded-full border border-ink bg-ink text-base font-semibold text-white transition hover:bg-ink-hover disabled:opacity-50"
+          className="min-h-[52px] w-full rounded-full border border-ink bg-ink text-base font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50"
         >
           {uploading ? 'Uploading photo…' : saving ? 'Saving…' : 'Save receipt'}
         </button>
@@ -468,7 +471,7 @@ function PayBackForm({ row, onClose, onSaved }: { row: Row; onClose: () => void;
                 aria-pressed={method === value}
                 onClick={() => setMethod(value)}
                 className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${
-                  method === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink'
+                  method === value ? 'border-ink bg-ink text-on-ink' : 'border-line-strong bg-surface text-ink'
                 }`}
               >
                 {value}
@@ -484,7 +487,7 @@ function PayBackForm({ row, onClose, onSaved }: { row: Row; onClose: () => void;
         <button
           type="submit"
           disabled={saving}
-          className="min-h-[52px] w-full rounded-full border border-ink bg-ink text-base font-semibold text-white transition hover:bg-ink-hover disabled:opacity-50"
+          className="min-h-[52px] w-full rounded-full border border-ink bg-ink text-base font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Mark paid back'}
         </button>

@@ -66,7 +66,7 @@ export function EventBasicsSheet({
                 aria-pressed={form.type === value}
                 onClick={() => set({ type: value })}
                 className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${
-                  form.type === value ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink'
+                  form.type === value ? 'border-ink bg-ink text-on-ink' : 'border-line-strong bg-surface text-ink'
                 }`}
               >
                 {label}

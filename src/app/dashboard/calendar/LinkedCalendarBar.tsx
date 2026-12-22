@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '@/components/auth/PermissionGuard';
-import { formatRelativeTime } from '@/lib/dates';
+import { formatRelativeTime, parseTimestamp } from '@/lib/dates';
 import { Sheet, inputClass, labelClass, labelTextClass, primaryButtonClass } from '@/components/ui/Sheet';
+import { useConfirm } from '@/contexts/ConfirmContext';
 
 type Status =
   | { connected: false }
@@ -14,7 +15,7 @@ const AUTO_SYNC_AFTER_MS = 6 * 60 * 60 * 1000;
 
 function syncedAtMs(value: string | null) {
   if (!value) return 0;
-  return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value.replace(' ', 'T')}Z`).getTime();
+  return parseTimestamp(value).getTime();
 }
 
 /** Link status for the Google or Apple calendar, with Sync now and (for admins) connect/unlink. */
@@ -64,7 +65,7 @@ export function LinkedCalendarBar({ onSynced }: { onSynced: () => void }) {
         <button
           type="button"
           onClick={() => setConnecting(true)}
-          className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong bg-white px-4 text-left hover:border-ink"
+          className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong bg-surface px-4 text-left hover:border-ink"
         >
           <span>
             <span className="block text-sm font-semibold text-ink">Link Google or Apple Calendar</span>
@@ -81,7 +82,7 @@ export function LinkedCalendarBar({ onSynced }: { onSynced: () => void }) {
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-2">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{status.provider}</p>
           <p className={`truncate text-xs ${failed ? 'text-behind' : 'text-muted'}`}>
@@ -144,6 +145,7 @@ function ConnectSheet({
   onConnected: () => void;
   onUnlinked?: () => void;
 }) {
+  const confirm = useConfirm();
   const [url, setUrl] = useState('');
   const [service, setService] = useState<'google' | 'apple'>(provider === 'Apple Calendar' ? 'apple' : 'google');
   const [saving, setSaving] = useState(false);
@@ -181,7 +183,7 @@ function ConnectSheet({
               role="tab"
               aria-selected={service === value}
               onClick={() => setService(value)}
-              className={`min-h-[40px] flex-1 rounded-full text-sm font-semibold ${service === value ? 'bg-white text-ink shadow-sm' : 'text-muted'}`}
+              className={`min-h-[40px] flex-1 rounded-full text-sm font-semibold ${service === value ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
             >
               {value === 'google' ? 'Google' : 'Apple'}
             </button>
@@ -235,7 +237,7 @@ function ConnectSheet({
           <button
             type="button"
             onClick={async () => {
-              if (confirm('Stop syncing this calendar? Events already imported stay on the calendar.')) {
+              if (await confirm({ title: 'Stop syncing this calendar?', message: 'Events already imported stay on the calendar.', confirmLabel: 'Stop syncing' })) {
                 await fetch('/api/calendar-sync', { method: 'DELETE' });
                 onUnlinked();
               }

@@ -9,6 +9,8 @@ import { AdminUtilities } from '@/components/AdminUtilities';
 import { ImportHistory } from '@/components/ImportHistory';
 import { PaymentScheduleManager } from '@/components/PaymentScheduleManager';
 import { CSVExportButton } from '@/components/CSVExportButton';
+import { Sheet } from '@/components/ui/Sheet';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 
 type SettingsSection = 'tuition' | 'schedules' | 'integrations' | 'users' | 'reporting' | 'admin';
 
@@ -245,7 +247,7 @@ export default function SettingsPage() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const panelClassName = 'overflow-hidden rounded-2xl border border-line bg-white';
+  const panelClassName = 'overflow-hidden rounded-2xl border border-line bg-surface';
   const panelHeaderClassName = 'border-b border-line px-6 py-5';
   const panelBodyClassName = 'p-6';
 
@@ -255,13 +257,13 @@ export default function SettingsPage() {
         <div className="space-y-6">
           <div className={panelClassName}>
             <div className={`${panelHeaderClassName} bg-wash`}>
-              <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">Global Tuition ({settings.season})</h2>
+              <h2 className="text-lg font-semibold text-ink">Global Tuition ({settings.season})</h2>
               <p className="mt-1 text-muted">Applies to the active season. These values are typically updated once per season.</p>
             </div>
             <div className={panelBodyClassName}>
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-black">Default Tuition Amount</label>
+                  <label className="block text-sm font-semibold text-ink">Default Tuition Amount</label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-medium text-muted">$</span>
                     <input
@@ -269,12 +271,12 @@ export default function SettingsPage() {
                       name="defaultTuition"
                       value={settings.defaultTuition}
                       onChange={handleChange}
-                      className="w-full rounded-xl border border-line bg-white py-3 pl-8 pr-4 text-black transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                      className="w-full rounded-xl border border-line bg-surface py-3 pl-8 pr-4 text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-black">Vet Discount (per completed season)</label>
+                  <label className="block text-sm font-semibold text-ink">Vet Discount (per completed season)</label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 font-medium text-muted">$</span>
                     <input
@@ -283,19 +285,19 @@ export default function SettingsPage() {
                       min="0"
                       value={settings.vetDiscount}
                       onChange={handleChange}
-                      className="w-full rounded-xl border border-line bg-white py-3 pl-8 pr-4 text-black transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                      className="w-full rounded-xl border border-line bg-surface py-3 pl-8 pr-4 text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                     />
                   </div>
                   <p className="text-xs text-muted">Taken off a member&apos;s tuition for each previous season: applied on import, and when you change a member&apos;s previous seasons.</p>
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-black">Payment Due Date</label>
+                  <label className="block text-sm font-semibold text-ink">Payment Due Date</label>
                   <input
                     type="date"
                     name="paymentDueDate"
                     value={settings.paymentDueDate}
                     onChange={handleChange}
-                    className="w-full rounded-xl border border-line bg-white px-4 py-3 text-black transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                    className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                   />
                 </div>
               </div>
@@ -304,14 +306,14 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
             <button
               onClick={handleReset}
-              className="rounded-xl border border-line bg-white px-8 py-3 font-semibold text-black transition-all duration-200 hover:bg-wash"
+              className="rounded-2xl border border-line bg-surface px-8 py-3 font-semibold text-ink transition-all duration-200 hover:bg-wash"
             >
               Reset
             </button>
             <button
               onClick={handleSave}
               disabled={loading}
-              className="rounded-xl border border-ink bg-ink px-8 py-3 font-semibold text-white transition-all duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-full border border-ink bg-ink px-8 py-3 font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? 'Saving...' : 'Save Tuition Settings'}
             </button>
@@ -324,7 +326,7 @@ export default function SettingsPage() {
       return (
         <div className={panelClassName}>
           <div className={`${panelHeaderClassName} bg-wash`}>
-            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">Payment Schedules</h2>
+            <h2 className="text-lg font-semibold text-ink">Payment Schedules</h2>
             <p className="mt-1 text-muted">Manage payment due dates and amounts for different seasons.</p>
           </div>
           <div className={panelBodyClassName}>
@@ -340,12 +342,12 @@ export default function SettingsPage() {
           <div className={`${panelHeaderClassName} bg-wash`}>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">Jotform Integration</h2>
+                <h2 className="text-lg font-semibold text-ink">Jotform Integration</h2>
                 <p className="mt-1 text-muted">Connect and sync with Jotform submissions.</p>
               </div>
               <button
                 onClick={() => setShowImportHistoryModal(true)}
-                className="text-sm font-medium text-ink underline transition-colors duration-200 hover:text-black"
+                className="text-sm font-medium text-ink underline transition-colors duration-200 hover:text-ink"
               >
                 View Import History
               </button>
@@ -365,12 +367,12 @@ export default function SettingsPage() {
             <div className={`${panelHeaderClassName} bg-wash`}>
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">User Management</h2>
+                  <h2 className="text-lg font-semibold text-ink">User Management</h2>
                   <p className="mt-1 text-muted">Manage system users and permissions.</p>
                 </div>
                 <Link
                   href="/dashboard/users"
-                  className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-black transition-colors duration-200 hover:bg-wash"
+                  className="rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-wash"
                 >
                   Manage Users
                 </Link>
@@ -389,19 +391,19 @@ export default function SettingsPage() {
         <PermissionGuard permission={PERMISSIONS.VIEW_FINANCIAL_REPORTS}>
           <div className={panelClassName}>
             <div className={`${panelHeaderClassName} bg-wash`}>
-              <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">Reporting</h2>
+              <h2 className="text-lg font-semibold text-ink">Reporting</h2>
               <p className="mt-1 text-muted">Export financial and member data.</p>
             </div>
             <div className={panelBodyClassName}>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="mb-2 text-lg font-semibold text-black">Member Ledger Export</h3>
+                  <h3 className="mb-2 text-lg font-semibold text-ink">Member Ledger Export</h3>
                   <p className="text-muted">Download the full member ledger including payment history and balances.</p>
                 </div>
                 <CSVExportButton
                   data={prepareLedgerCSVData()}
                   filename="member_ledger.csv"
-                  className="flex items-center gap-2 rounded-xl border border-ink bg-ink px-6 py-3 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover"
+                  className="flex items-center gap-2 rounded-full border border-ink bg-ink px-6 py-3 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover"
                 >
                   Export CSV
                 </CSVExportButton>
@@ -415,7 +417,7 @@ export default function SettingsPage() {
     return (
       <div className={panelClassName}>
         <div className={`${panelHeaderClassName} bg-wash`}>
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-black">Admin Utilities</h2>
+          <h2 className="text-lg font-semibold text-ink">Admin Utilities</h2>
           <p className="mt-1 text-muted">Dangerous operations, use with caution.</p>
         </div>
         <div className={panelBodyClassName}>
@@ -429,23 +431,19 @@ export default function SettingsPage() {
     <div className="w-full lg:py-2 sm:py-10">
       <div className="space-y-6">
         <div className="py-2">
-          <div className="mb-3 flex items-center gap-2 text-sm text-muted">
-            <span>Dashboard</span>
-            <span>/</span>
-            <span className="text-black">Settings</span>
-          </div>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="mb-2 text-3xl font-bold tracking-[-0.03em] text-black">Settings</h1>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Seasons and integrations</p>
+              <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink mb-2">Settings</h1>
               <div className="flex items-center gap-4">
                 <p className="text-base text-muted">{settings.organizationName}</p>
                 <div className="flex items-center gap-2">
                   <div className="rounded-md border border-line bg-wash px-3 py-1">
-                    <span className="text-sm font-medium text-black">Active season: {settings.season}</span>
+                    <span className="text-sm font-medium text-ink">Active season: {settings.season}</span>
                   </div>
                   <button
                     onClick={openSeasonModal}
-                    className="text-sm font-medium text-ink underline transition-colors duration-200 hover:text-black"
+                    className="text-sm font-medium text-ink underline transition-colors duration-200 hover:text-ink"
                   >
                     Change
                   </button>
@@ -467,7 +465,7 @@ export default function SettingsPage() {
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <aside className="lg:sticky lg:top-24 lg:w-64 lg:shrink-0">
-            <div className="rounded-xl border border-line bg-white p-4">
+            <div className="rounded-2xl border border-line bg-surface p-4">
               <p className="px-2 pb-3 text-xs uppercase tracking-[0.2em] text-muted">Sections</p>
               <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
                 {SETTINGS_SECTIONS.map((section) => (
@@ -476,8 +474,8 @@ export default function SettingsPage() {
                     onClick={() => handleSectionChange(section.key)}
                     className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap lg:w-full lg:text-left ${
                       activeSection === section.key
-                        ? 'border border-ink bg-wash text-black'
-                        : 'border border-transparent text-muted hover:border-line hover:bg-wash hover:text-black'
+                        ? 'border border-ink bg-wash text-ink'
+                        : 'border border-transparent text-muted hover:border-line hover:bg-wash hover:text-ink'
                     }`}
                   >
                     {section.label}
@@ -493,26 +491,11 @@ export default function SettingsPage() {
 
         {/* Season Management Modal */}
         {showSeasonModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-2xl border border-line bg-white">
-              <div className="border-b border-line bg-wash px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold tracking-[-0.03em] text-black">Seasons</h2>
-                  <button
-                    onClick={() => setShowSeasonModal(false)}
-                    className="text-muted transition-colors duration-200 hover:text-black"
-                  >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-              <div className="max-h-[80vh] overflow-y-auto p-6">
+          <Sheet title="Seasons" onClose={() => setShowSeasonModal(false)}>
                   <div className="space-y-4">
                     {allSeasons.length > 0 && (
                     <div className="space-y-3">
-                      <label className="block text-sm font-semibold text-black">
+                      <label className="block text-sm font-semibold text-ink">
                         Select Active Season
                       </label>
                       {!isDesktopLayout && (
@@ -520,7 +503,7 @@ export default function SettingsPage() {
                           value={currentSeasonId}
                           onChange={(e) => handleSeasonSwitch(e.target.value)}
                           disabled={switchingSeasons}
-                          className="w-full rounded-xl border border-line bg-white px-4 py-3 text-black transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                          className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                         >
                           <option value="">Select a season...</option>
                           {allSeasons.map((season) => (
@@ -543,8 +526,8 @@ export default function SettingsPage() {
                                 disabled={switchingSeasons || isCurrent}
                                 className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 ${
                                   isCurrent
-                                    ? 'cursor-default border-ink bg-wash text-black'
-                                    : 'border-line bg-white text-black hover:bg-wash'
+                                    ? 'cursor-default border-ink bg-wash text-ink'
+                                    : 'border-line bg-surface text-ink hover:bg-wash'
                                 } disabled:opacity-70 disabled:cursor-not-allowed`}
                               >
                                 <span className="font-medium">{season.season}</span>
@@ -559,9 +542,7 @@ export default function SettingsPage() {
 
                     <div className="rounded-lg border border-flag-line bg-flag-soft p-4">
                       <div className="flex items-start">
-                        <svg className="mr-3 mt-0.5 h-5 w-5 flex-shrink-0 text-flag" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.96-.833-2.73 0L3.084 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                        </svg>
+                        <ExclamationTriangleIcon className="mr-3 mt-0.5 h-5 w-5 flex-shrink-0 text-flag" aria-hidden="true" />
                         <div>
                           <p className="text-sm font-medium text-flag">Important</p>
                           <p className="mt-1 text-sm text-flag">
@@ -579,7 +560,7 @@ export default function SettingsPage() {
                     )}
 
                     <form onSubmit={handleCreateSeason} className="space-y-3 border-t border-line pt-4">
-                      <h3 className="text-sm font-semibold text-black">New Season</h3>
+                      <h3 className="text-sm font-semibold text-ink">New Season</h3>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="col-span-2">
                           <label htmlFor="new-season-name" className="mb-1 block text-xs font-medium text-muted">Name</label>
@@ -590,7 +571,7 @@ export default function SettingsPage() {
                             onChange={(e) => setNewSeason({ ...newSeason, name: e.target.value })}
                             placeholder="e.g. 2027"
                             required
-                            className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-black placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                            className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                           />
                         </div>
                         <div>
@@ -603,7 +584,7 @@ export default function SettingsPage() {
                             value={newSeason.defaultTuition}
                             onChange={(e) => setNewSeason({ ...newSeason, defaultTuition: e.target.value })}
                             required
-                            className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-black focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                            className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                           />
                         </div>
                         <div>
@@ -615,11 +596,11 @@ export default function SettingsPage() {
                             step="0.01"
                             value={newSeason.vetDiscount}
                             onChange={(e) => setNewSeason({ ...newSeason, vetDiscount: e.target.value })}
-                            className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-black focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                            className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
                           />
                         </div>
                       </div>
-                      <label className="flex items-center gap-2 text-sm text-black">
+                      <label className="flex items-center gap-2 text-sm text-ink">
                         <input
                           type="checkbox"
                           checked={newSeason.makeCurrent}
@@ -634,7 +615,7 @@ export default function SettingsPage() {
                       <button
                         type="submit"
                         disabled={creatingSeason || !newSeason.name.trim() || !newSeason.defaultTuition}
-                        className="w-full rounded-lg border border-ink bg-ink px-4 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+                        className="w-full rounded-full border border-ink bg-ink px-4 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
                       >
                         {creatingSeason ? 'Creating...' : 'Create Season'}
                       </button>
@@ -643,42 +624,20 @@ export default function SettingsPage() {
                     <div className="flex gap-3 pt-2">
                       <button
                         onClick={() => setShowSeasonModal(false)}
-                        className="flex-1 rounded-lg border border-line px-4 py-2 text-black transition-all duration-200 hover:bg-wash"
+                        className="flex-1 rounded-lg border border-line px-4 py-2 text-ink transition-all duration-200 hover:bg-wash"
                       >
                         Close
                       </button>
                     </div>
                   </div>
-              </div>
-            </div>
-          </div>
+          </Sheet>
         )}
 
         {/* Import History Modal */}
         {showImportHistoryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="max-h-[80vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-line bg-white">
-              <div className="border-b border-line bg-wash px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-xl font-semibold tracking-[-0.03em] text-black">Import History</h2>
-                    <p className="mt-1 text-sm text-muted">View recent data import operations</p>
-                  </div>
-                  <button
-                    onClick={() => setShowImportHistoryModal(false)}
-                    className="text-muted transition-colors duration-200 hover:text-black"
-                  >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-              <div className="p-6 overflow-y-auto max-h-[calc(80vh-120px)]">
+          <Sheet title="Import History" wide onClose={() => setShowImportHistoryModal(false)}>
                 <ImportHistory />
-              </div>
-            </div>
-          </div>
+          </Sheet>
         )}
     </div>
   );

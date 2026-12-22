@@ -4,6 +4,7 @@ import { members, settings, tuitionEditLogs } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { auth } from '@/lib/auth';
 import { nanoid } from 'nanoid';
+import { ageFromBirthday } from '@/lib/dates';
 
 export async function PATCH(
   request: NextRequest,
@@ -62,14 +63,7 @@ export async function PATCH(
     // Calculate age if birthday is provided
     let age = null;
     if (birthday) {
-      const today = new Date();
-      const birthDate = new Date(birthday);
-      age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
+      age = ageFromBirthday(birthday);
     }
 
     // Update member information

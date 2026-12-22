@@ -8,6 +8,9 @@ import { usePolling } from '@/hooks/usePolling';
 import { formatShortDate, todayISO } from '@/lib/dates';
 import { PersonBadge } from '@/components/ui/PersonBadge';
 import { Sheet, inputClass, labelClass, labelTextClass, primaryButtonClass } from '@/components/ui/Sheet';
+import { useConfirm } from '@/contexts/ConfirmContext';
+import { useToastNotifications } from '@/hooks/useToastNotifications';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 
 type ProjectWithTasks = Project & { tasks: Task[] };
 type ProjectsResponse = { season: string; isActiveSeason: boolean; projects: ProjectWithTasks[] };
@@ -31,6 +34,8 @@ function sortOpen(tasks: Task[]) {
 }
 
 export default function ProjectsPage() {
+  const confirm = useConfirm();
+  const toast = useToastNotifications();
   const people = usePeople();
   const [data, setData] = useState<ProjectsResponse | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -48,7 +53,7 @@ export default function ProjectsPage() {
   usePolling(load, 15_000);
 
   if (!data) {
-    return <p className="text-sm text-muted">Loading projects…</p>;
+    return <PageSkeleton rows={3} />;
   }
 
   const active = data.projects.filter((project) => project.status === 'active');
@@ -58,7 +63,7 @@ export default function ProjectsPage() {
     try {
       await action();
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Something went wrong');
+      toast.error(error instanceof Error ? error.message : 'Something went wrong');
     }
     await load();
   };
@@ -73,7 +78,7 @@ export default function ProjectsPage() {
         <button
           type="button"
           onClick={() => setProjectForm({ name: '', description: '' })}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-ink-hover"
         >
           <PlusIcon className="h-4 w-4" /> Project
         </button>
@@ -86,7 +91,7 @@ export default function ProjectsPage() {
       )}
 
       {active.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-line-strong bg-white p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
           <p className="font-semibold text-ink">No projects yet</p>
           <p className="mt-1 text-sm text-muted">Start one for the show design, a fundraiser, or the trailer.</p>
         </div>
@@ -119,7 +124,7 @@ export default function ProjectsPage() {
           </button>
           {showArchived &&
             archived.map((project) => (
-              <div key={project.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
+              <div key={project.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-ink">{project.name}</p>
                   <p className="text-xs text-muted">
@@ -136,8 +141,8 @@ export default function ProjectsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (confirm(`Delete "${project.name}" and all its tasks? This can't be undone.`)) {
+                    onClick={async () => {
+                      if (await confirm({ title: `Delete "${project.name}"?`, message: "All of its tasks are deleted too. This can't be undone." })) {
                         run(() => send(`/api/projects/${project.id}`, 'DELETE'));
                       }
                     }}
@@ -228,7 +233,7 @@ function ProjectCard({
   };
 
   return (
-    <section className="space-y-3 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-ink">{project.name}</h2>
@@ -271,7 +276,7 @@ function ProjectCard({
             value={draft.title}
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             placeholder="Add a task…"
-            className="min-h-[44px] w-full rounded-xl border border-line bg-wash px-3 text-base text-ink placeholder:text-subtle focus:border-ink focus:bg-white focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-line bg-wash px-3 text-base text-ink placeholder:text-subtle focus:border-ink focus:bg-surface focus:outline-none"
           />
         </label>
         {draft.title && (
@@ -281,7 +286,7 @@ function ProjectCard({
               <select
                 value={draft.ownerId ?? ''}
                 onChange={(event) => setDraft({ ...draft, ownerId: event.target.value || null })}
-                className="min-h-[44px] rounded-xl border border-line bg-white px-2 text-sm text-ink"
+                className="min-h-[44px] rounded-2xl border border-line bg-surface px-2 text-sm text-ink"
               >
                 <option value="">No owner</option>
                 {people.map((person) => (
@@ -297,13 +302,13 @@ function ProjectCard({
                 type="date"
                 value={draft.dueDate ?? ''}
                 onChange={(event) => setDraft({ ...draft, dueDate: event.target.value || null })}
-                className="min-h-[44px] rounded-xl border border-line bg-white px-2 text-sm text-ink"
+                className="min-h-[44px] rounded-2xl border border-line bg-surface px-2 text-sm text-ink"
               />
             </label>
             <button
               type="submit"
               disabled={adding}
-              className="min-h-[44px] rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white disabled:opacity-50"
+              className="min-h-[44px] rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink disabled:opacity-50"
             >
               Add
             </button>
@@ -340,7 +345,7 @@ function TaskRow({ task, people, onToggle, onEdit }: { task: Task; people: Perso
         onClick={onToggle}
         aria-label={done ? `Mark "${task.title}" not done` : `Mark "${task.title}" done`}
         aria-pressed={done}
-        className={`flex h-6 w-6 flex-none items-center justify-center rounded-md border-[1.8px] border-ink ${done ? 'bg-ink text-white' : 'bg-white'}`}
+        className={`flex h-6 w-6 flex-none items-center justify-center rounded-md border-[1.8px] border-ink ${done ? 'bg-ink text-on-ink' : 'bg-surface'}`}
       >
         {done && <CheckIcon className="h-4 w-4" strokeWidth={3} />}
       </button>
@@ -414,6 +419,7 @@ function TaskSheet({
   onSave: (fields: { title: string; details: string; ownerId: string | null; dueDate: string | null }) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
+  const confirm = useConfirm();
   const [title, setTitle] = useState(task.title);
   const [details, setDetails] = useState(task.details ?? '');
   const [ownerId, setOwnerId] = useState<string | null>(task.ownerId);
@@ -450,7 +456,7 @@ function TaskSheet({
                 aria-pressed={ownerId === option.id}
                 onClick={() => setOwnerId(option.id)}
                 className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${
-                  ownerId === option.id ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink'
+                  ownerId === option.id ? 'border-ink bg-ink text-on-ink' : 'border-line-strong bg-surface text-ink'
                 }`}
               >
                 {option.label}
@@ -477,8 +483,8 @@ function TaskSheet({
         </button>
         <button
           type="button"
-          onClick={() => {
-            if (confirm(`Delete "${task.title}"?`)) onDelete().catch((err) => setError(err.message));
+          onClick={async () => {
+            if (await confirm({ title: `Delete "${task.title}"?` })) onDelete().catch((err) => setError(err.message));
           }}
           className="min-h-[44px] w-full text-sm font-semibold text-behind"
         >

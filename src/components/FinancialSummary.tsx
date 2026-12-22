@@ -71,7 +71,7 @@ export function FinancialSummary({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-28 rounded-2xl border border-line bg-white"
+            className="h-28 rounded-2xl border border-line bg-surface"
           />
         ))}
       </div>
@@ -84,7 +84,7 @@ export function FinancialSummary({
   return (
     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
       {/* Total Collected */}
-      <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="rounded-2xl border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted"><span className="h-2 w-2 rounded-full bg-paid-solid" />Total Collected</h3>
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-muted">
@@ -98,7 +98,7 @@ export function FinancialSummary({
       </div>
 
       {/* Outstanding */}
-      <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="rounded-2xl border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Outstanding</h3>
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas text-muted">
@@ -119,7 +119,7 @@ export function FinancialSummary({
         className={`group relative rounded-2xl border p-5 text-left transition-all duration-200 ${
           stats.unmatchedCount > 0 
             ? 'border-flag-line bg-flag-soft hover:border-flag-solid'
-            : 'border-line bg-white'
+            : 'border-line bg-surface'
         }`}
       >
         <div className="mb-3 flex items-center justify-between">

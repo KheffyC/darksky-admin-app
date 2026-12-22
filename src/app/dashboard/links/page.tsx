@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FolderIcon, PlusIcon, PencilSquareIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import type { Link as LinkRow } from '@/db/schema';
+import { useConfirm } from '@/contexts/ConfirmContext';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 type FormState = {
   id?: string;
@@ -26,6 +28,7 @@ function hostLabel(url: string) {
 }
 
 export default function LinksPage() {
+  const confirm = useConfirm();
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<FormState | null>(null);
@@ -78,7 +81,7 @@ export default function LinksPage() {
   };
 
   const remove = async (link: LinkRow) => {
-    if (!confirm(`Remove "${link.title}"?`)) return;
+    if (!(await confirm({ title: `Remove "${link.title}"?`, confirmLabel: 'Remove' }))) return;
     await fetch(`/api/links/${link.id}`, { method: 'DELETE' });
     await load();
   };
@@ -105,14 +108,14 @@ export default function LinksPage() {
             setError(null);
             setForm(EMPTY_FORM);
           }}
-          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover"
+          className="flex min-h-[44px] items-center gap-2 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-ink-hover"
         >
           <PlusIcon className="h-4 w-4" /> Add link
         </button>
       </div>
 
       {form && (
-        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink bg-white p-5">
+        <form onSubmit={save} className="space-y-4 rounded-2xl border border-ink bg-surface p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-ink">{form.id ? 'Edit link' : 'New link'}</h2>
             <button type="button" onClick={() => setForm(null)} aria-label="Cancel" className="rounded-full p-2 text-muted hover:text-ink">
@@ -146,7 +149,7 @@ export default function LinksPage() {
           <button
             type="submit"
             disabled={saving}
-            className="min-h-[44px] w-full rounded-xl border border-ink bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink-hover disabled:opacity-50"
+            className="min-h-[44px] w-full rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-on-ink transition hover:bg-ink-hover disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save link'}
           </button>
@@ -154,9 +157,9 @@ export default function LinksPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">Loading links…</p>
+        <SkeletonRows rows={4} className="h-14" />
       ) : links.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong bg-white p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
           <p className="font-semibold text-ink">No links for this season yet</p>
           <p className="mt-1 text-sm text-muted">Add the season tracker and contracts folder first.</p>
         </div>
@@ -199,7 +202,7 @@ function LabeledInput({
         placeholder={placeholder}
         required
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-[48px] w-full rounded-xl border border-line-strong bg-white px-4 text-base text-ink placeholder:text-subtle focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+        className="min-h-[48px] w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink placeholder:text-subtle focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
       />
     </label>
   );
@@ -219,7 +222,7 @@ function LinkGroup({
   onTogglePin: (link: LinkRow) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-ink">{title}</h2>
       <ul className="divide-y divide-line">
         {links.map((link) => (
@@ -242,7 +245,7 @@ function LinkGroup({
               type="button"
               onClick={() => onTogglePin(link)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                link.pinned ? 'border-ink bg-ink text-white' : 'border-line text-muted hover:border-ink hover:text-ink'
+                link.pinned ? 'border-ink bg-ink text-on-ink' : 'border-line text-muted hover:border-ink hover:text-ink'
               }`}
             >
               {link.pinned ? 'Pinned' : 'Pin'}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useToastNotifications } from './useToastNotifications';
+import { todayISO } from '@/lib/dates';
 
 interface CSVExportOptions {
   filename?: string;
@@ -56,7 +57,7 @@ export function useCSVExport() {
       }
 
       const timestamp = options.includeTimestamp !== false 
-        ? new Date().toISOString().split('T')[0] 
+        ? todayISO() 
         : '';
       
       const filename = options.filename 

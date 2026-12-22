@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { unmatchedPayments } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { paymentTimestamp } from '@/lib/dates';
 
 export async function POST(req: Request) {
   try {
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
       .values({
         id: crypto.randomUUID(),
         amountPaid: parseFloat(data.amountPaid),
-        paymentDate: new Date(data.paymentDate).toISOString(),
+        paymentDate: paymentTimestamp(data.paymentDate),
         paymentMethod: data.paymentMethod || 'card',
         cardLast4: data.paymentMethod === 'card' ? (data.cardLast4 || null) : null,
         customerName: data.customerName || null,
@@ -36,7 +37,7 @@ export async function PUT(req: Request) {
       .update(unmatchedPayments)
       .set({
         amountPaid: parseFloat(data.amountPaid),
-        paymentDate: new Date(data.paymentDate).toISOString(),
+        paymentDate: paymentTimestamp(data.paymentDate),
         paymentMethod: data.paymentMethod || 'card',
         cardLast4: data.paymentMethod === 'card' ? (data.cardLast4 || null) : null,
         customerName: data.customerName || null,

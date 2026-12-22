@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { formatTimestampWithTime, parseTimestamp } from '@/lib/dates';
 
 interface ImportLog {
   id: string;
@@ -44,19 +45,19 @@ export function ImportHistory() {
       case 'error':
         return 'border-behind-line bg-behind-soft text-behind';
       default:
-        return 'border-neutral-300 bg-neutral-100 text-neutral-700';
+        return 'border-line-strong bg-canvas text-muted';
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString();
+    return formatTimestampWithTime(dateString);
   };
 
   const getDuration = (startedAt: string, completedAt?: string) => {
     if (!completedAt) return 'Running...';
     
-    const start = new Date(startedAt);
-    const end = new Date(completedAt);
+    const start = parseTimestamp(startedAt);
+    const end = parseTimestamp(completedAt);
     const duration = Math.round((end.getTime() - start.getTime()) / 1000);
     
     return `${duration}s`;
@@ -64,7 +65,7 @@ export function ImportHistory() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-6">
+      <div className="rounded-2xl border border-line bg-surface p-6">
         <div className="flex items-center justify-center py-8">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink border-t-transparent"></div>
         </div>
@@ -73,12 +74,12 @@ export function ImportHistory() {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6">
+    <div className="rounded-2xl border border-line bg-surface p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold tracking-[-0.03em] text-black">Import History</h3>
+        <h3 className="text-xl font-bold tracking-[-0.03em] text-ink">Import History</h3>
         <button
           onClick={loadHistory}
-          className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold text-black transition-colors duration-200 hover:bg-wash"
+          className="rounded-2xl border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-wash"
         >
           Refresh
         </button>
@@ -91,13 +92,13 @@ export function ImportHistory() {
       ) : (
         <div className="space-y-4">
           {logs.map((log) => (
-            <div key={log.id} className="rounded-lg border border-line bg-wash p-4">
+            <div key={log.id} className="rounded-2xl border border-line bg-wash p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-3">
                   <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold uppercase tracking-[0.2em] ${getStatusColor(log.status)}`}>
                     {log.status}
                   </span>
-                  <span className="font-medium text-black">
+                  <span className="font-medium text-ink">
                     {log.source.charAt(0).toUpperCase() + log.source.slice(1)} Import
                   </span>
                 </div>

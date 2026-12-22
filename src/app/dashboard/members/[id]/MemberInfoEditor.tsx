@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { ageFromBirthday, formatCalendarDate } from '@/lib/dates';
 
 interface MemberInfoEditorProps {
   memberId: string;
@@ -99,19 +100,6 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
     setMessage(null);
   };
 
-  const calculateAge = (birthday: string) => {
-    if (!birthday) return null;
-    const today = new Date();
-    const birthDate = new Date(birthday);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    
-    return age;
-  };
 
   const sections = [
     'Battery',
@@ -150,13 +138,13 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
     formData.previousSeasons === '' ? 0 : Number(formData.previousSeasons) - (currentInfo.previousSeasons ?? 0);
 
   const inputClassName =
-    'w-full rounded-lg border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/10 focus:border-ink';
+    'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/10 focus:border-ink';
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-white p-6 sm:p-8">
+    <div className="mb-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center">
-          <div className="mr-4 flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-wash">
+          <div className="mr-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-wash">
             <div className="h-6 w-6 rounded-lg bg-ink"></div>
           </div>
           <div>
@@ -168,7 +156,7 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
         {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash"
+            className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash"
           >
             Edit Info
           </button>
@@ -250,7 +238,7 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
               />
               {formData.birthday && (
                 <p className="mt-1 text-sm text-muted">
-                  Age: {calculateAge(formData.birthday)} years old
+                  Age: {ageFromBirthday(formData.birthday)} years old
                 </p>
               )}
             </div>
@@ -323,14 +311,14 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
             <button
               onClick={handleSave}
               disabled={loading || !formData.firstName || !formData.lastName || !formData.email}
-              className="rounded-lg border border-ink bg-ink px-6 py-2 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+              className="rounded-full border border-ink bg-ink px-6 py-2 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
             >
               {loading ? 'Saving...' : 'Save Changes'}
             </button>
             <button
               onClick={handleCancel}
               disabled={loading}
-              className="rounded-lg border border-line bg-white px-6 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
+              className="rounded-2xl border border-line bg-surface px-6 py-2 font-semibold text-ink transition-colors duration-200 hover:bg-wash disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted"
             >
               Cancel
             </button>
@@ -377,13 +365,13 @@ export function MemberInfoEditor({ memberId, currentInfo, vetDiscount }: MemberI
               <h3 className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted">Birthday</h3>
               <p className="font-medium text-ink">
                 {currentInfo.birthday 
-                  ? new Date(currentInfo.birthday).toLocaleDateString()
+                  ? formatCalendarDate(currentInfo.birthday, { month: 'long', day: 'numeric', year: 'numeric' })
                   : 'Not specified'
                 }
               </p>
               {currentInfo.birthday && (
                 <p className="mt-1 text-sm text-muted">
-                  Age: {calculateAge(currentInfo.birthday)} years old
+                  Age: {ageFromBirthday(currentInfo.birthday)} years old
                 </p>
               )}
             </div>

@@ -40,8 +40,8 @@ export function TuitionEditor({
   }
 
   return (
-    <div className="mb-8 rounded-2xl border border-line bg-white p-8">
-      <h3 className="mb-6 text-2xl font-bold tracking-[-0.03em] text-ink">Tuition Management</h3>
+    <div className="mb-8 rounded-2xl border border-line bg-surface p-8">
+      <h3 className="mb-6 text-lg font-semibold text-ink">Tuition Management</h3>
       <div className="flex items-center gap-4">
         {editing ? (
           <>
@@ -52,18 +52,18 @@ export function TuitionEditor({
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-32 rounded-xl border border-line bg-white px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+                className="w-32 rounded-xl border border-line bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
               />
             </div>
             <button
               onClick={handleSave}
-              className="rounded-xl border border-ink bg-ink px-6 py-3 font-bold text-white transition-all duration-200 hover:bg-ink-hover"
+              className="rounded-full border border-ink bg-ink px-6 py-3 font-bold text-on-ink transition-all duration-200 hover:bg-ink-hover"
             >
               Save
             </button>
             <button
               onClick={() => setEditing(false)}
-              className="rounded-xl border border-line bg-white px-6 py-3 font-bold text-ink transition-all duration-200 hover:bg-wash"
+              className="rounded-2xl border border-line bg-surface px-6 py-3 font-bold text-ink transition-all duration-200 hover:bg-wash"
             >
               Cancel
             </button>
@@ -73,7 +73,7 @@ export function TuitionEditor({
             <p className="text-xl font-bold text-ink">Current Tuition: <span className="text-ink">${current.toFixed(2)}</span></p>
             <button
               onClick={() => setEditing(true)}
-              className="rounded-xl border border-line-strong bg-white px-6 py-3 font-bold text-ink transition-all duration-200 hover:border-ink"
+              className="rounded-2xl border border-line-strong bg-surface px-6 py-3 font-bold text-ink transition-all duration-200 hover:border-ink"
             >
               Edit Amount
             </button>

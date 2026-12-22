@@ -7,6 +7,7 @@ import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import type { Note } from '@/db/schema';
 import { usePolling } from '@/hooks/usePolling';
 import { formatRelativeTime } from '@/lib/dates';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 type NoteSummary = Note & { entryCount: number; lastBody: string | null; lastAuthor: string | null };
 
@@ -57,22 +58,22 @@ export default function NotesPage() {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Start a note, e.g. Notes from this weekend"
-            className="min-h-[48px] w-full rounded-xl border border-line-strong bg-white px-4 text-base text-ink placeholder:text-subtle focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+            className="min-h-[48px] w-full rounded-xl border border-line-strong bg-surface px-4 text-base text-ink placeholder:text-subtle focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
           />
         </label>
         <button
           type="submit"
           disabled={creating || !title.trim()}
-          className="min-h-[48px] rounded-full border border-ink bg-ink px-5 text-sm font-semibold text-white disabled:opacity-40"
+          className="min-h-[48px] rounded-full border border-ink bg-ink px-5 text-sm font-semibold text-on-ink disabled:opacity-40"
         >
           Start
         </button>
       </form>
 
       {notes === null ? (
-        <p className="text-sm text-muted">Loading notes…</p>
+        <SkeletonRows rows={4} />
       ) : notes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong bg-white p-8 text-center">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-center">
           <p className="font-semibold text-ink">No notes yet</p>
           <p className="mt-1 text-sm text-muted">Try &ldquo;Things to discuss this week&rdquo; and pin it.</p>
         </div>
@@ -82,12 +83,12 @@ export default function NotesPage() {
             <li key={note.id}>
               <Link
                 href={`/dashboard/notes/${note.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-ink"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-ink"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     {note.pinned && (
-                      <span className="flex-none rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                      <span className="flex-none rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-on-ink">
                         Pinned
                       </span>
                     )}

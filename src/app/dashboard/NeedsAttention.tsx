@@ -4,17 +4,17 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircleIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import type { NeedsAttention as NeedsAttentionData } from '@/lib/needs-attention';
-import { formatShortDate, formatTime, toISODate } from '@/lib/dates';
+import { addDays, formatCalendarDate, formatShortDate, formatTime, todayISO } from '@/lib/dates';
 import { useAuth } from '@/components/auth/PermissionGuard';
+import { LateNoticeBadge } from '@/components/LateNoticeBadge';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 function dayLabel(date: string, today: string) {
   if (date === today) return 'Today';
-  const tomorrow = new Date(`${today}T12:00:00`);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  if (date === toISODate(tomorrow)) return 'Tomorrow';
-  return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  if (date === addDays(today, 1)) return 'Tomorrow';
+  return formatCalendarDate(date, { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 /** The Home page list: the same items the morning push summarizes. */
@@ -33,7 +33,7 @@ export function NeedsAttention() {
   const heading = (
     <div>
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
-        {new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+        {formatCalendarDate(data?.today ?? todayISO(), { weekday: 'short', month: 'short', day: 'numeric' })}
         {data ? ` · ${data.season} season` : ''}
       </p>
       <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink">Needs attention</h1>
@@ -52,7 +52,7 @@ export function NeedsAttention() {
     return (
       <section className="space-y-3">
         {heading}
-        <p className="text-sm text-muted">Checking…</p>
+        <SkeletonRows rows={3} />
       </section>
     );
   }
@@ -79,7 +79,7 @@ export function NeedsAttention() {
       )}
 
       {behind.length > 0 && (
-        <section className="space-y-2 rounded-2xl border border-behind-line bg-white p-4">
+        <section className="space-y-2 rounded-2xl border border-behind-line bg-surface p-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-behind">Missed payments</h2>
             <span className="rounded-full border border-behind-line bg-behind-soft px-2.5 py-0.5 text-xs font-semibold text-behind">
@@ -96,6 +96,12 @@ export function NeedsAttention() {
                       Paid {currency.format(member.paid)} of {currency.format(member.expected)} due so far
                       {member.section ? ` · ${member.section}` : ''}
                     </span>
+                    {member.lateNotice && (
+                      <span className="mt-1 flex min-w-0 items-center gap-2">
+                        <LateNoticeBadge notice={member.lateNotice} />
+                        <span className="truncate text-xs text-muted">{member.lateNotice.body}</span>
+                      </span>
+                    )}
                   </span>
                   <span className="flex-none font-mono text-sm font-medium text-behind">{currency.format(member.shortBy)}</span>
                 </Link>
@@ -113,7 +119,7 @@ export function NeedsAttention() {
       )}
 
       {shows.map((show) => (
-        <Link key={show.id} href={`/dashboard/calendar/${show.id}`} className="flex items-center gap-3 rounded-2xl bg-ink p-4 text-white">
+        <Link key={show.id} href={`/dashboard/calendar/${show.id}`} className="flex items-center gap-3 rounded-2xl bg-neutral-950 p-4 text-white dark:border dark:border-white/10">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-neutral-400">Show · {dayLabel(show.date, data.today)}</p>
             <p className="mt-1 truncate text-lg font-extrabold">{show.title}</p>
@@ -126,7 +132,7 @@ export function NeedsAttention() {
       ))}
 
       {deadlines.length > 0 && (
-        <section className="rounded-2xl border border-line bg-white p-4">
+        <section className="rounded-2xl border border-line bg-surface p-4">
           <h2 className="mb-1 text-xs font-bold uppercase tracking-[0.15em] text-ink">Deadlines this week</h2>
           <ul className="divide-y divide-line">
             {deadlines.map((event) => (
@@ -142,7 +148,7 @@ export function NeedsAttention() {
       )}
 
       {data.tasks.length > 0 && (
-        <section className="rounded-2xl border border-line bg-white p-4">
+        <section className="rounded-2xl border border-line bg-surface p-4">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-ink">Tasks due this week</h2>
             <Link href="/dashboard/projects" className="text-sm font-semibold text-ink">
@@ -155,7 +161,7 @@ export function NeedsAttention() {
                 <span
                   title={task.ownerName ?? 'No owner'}
                   className={`inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold ${
-                    task.ownerId === user?.id ? 'bg-ink text-white' : 'border-[1.5px] border-ink bg-white text-ink'
+                    task.ownerId === user?.id ? 'bg-ink text-on-ink' : 'border-[1.5px] border-ink bg-surface text-ink'
                   }`}
                 >
                   {(task.ownerName ?? '–').charAt(0)}
@@ -174,7 +180,7 @@ export function NeedsAttention() {
       )}
 
       {data.reimbursements.count > 0 && (
-        <Link href="/dashboard/reimbursements" className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 hover:border-ink">
+        <Link href="/dashboard/reimbursements" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-ink">
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-ink">Reimbursements owed</h2>

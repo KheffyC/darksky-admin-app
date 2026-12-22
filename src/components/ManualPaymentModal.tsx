@@ -36,7 +36,7 @@ export default function ManualPaymentModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputClassName =
-    'w-full rounded-xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+    'w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
 
   // Reset form when modal opens/closes or initialData changes
   useEffect(() => {
@@ -83,11 +83,11 @@ export default function ManualPaymentModal({
     <Dialog open={isOpen} onClose={onClose} className="relative z-50">
       <div className="fixed inset-0 bg-black/55" aria-hidden="true" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="w-full max-w-lg rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <Dialog.Panel className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 sm:p-8">
           <div className="mb-6 flex items-start justify-between gap-4 border-b border-line pb-5">
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted">Manual Payment Entry</p>
-              <Dialog.Title className="text-2xl font-bold tracking-[-0.03em] text-ink">
+              <Dialog.Title className="text-lg font-semibold text-ink">
                 {form.id ? 'Edit Manual Payment' : 'Add Manual Payment'}
               </Dialog.Title>
               <p className="mt-2 text-sm text-muted">
@@ -97,7 +97,7 @@ export default function ManualPaymentModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-wash"
+              className="rounded-2xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-wash"
             >
               Close
             </button>
@@ -157,8 +157,8 @@ export default function ManualPaymentModal({
                   { value: 'gift', label: 'Gift' },
                 ]}
                 placeholder="Select payment method..."
-                className="border-line bg-white text-ink focus:border-ink focus:ring-ink/10"
-                contentClassName="border-line bg-white"
+                className="border-line bg-surface text-ink focus:border-ink focus:ring-ink/10"
+                contentClassName="border-line bg-surface"
                 itemClassName="text-ink hover:bg-wash focus:bg-wash data-[highlighted]:bg-wash"
                 iconClassName="text-muted"
               />
@@ -216,7 +216,7 @@ export default function ManualPaymentModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-line bg-white px-6 py-3 font-semibold text-ink transition-colors duration-200 hover:bg-wash"
+              className="rounded-2xl border border-line bg-surface px-6 py-3 font-semibold text-ink transition-colors duration-200 hover:bg-wash"
             >
               Cancel
             </button>
@@ -224,7 +224,7 @@ export default function ManualPaymentModal({
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="rounded-xl border border-ink bg-ink px-6 py-3 font-semibold text-white transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
+              className="rounded-full border border-ink bg-ink px-6 py-3 font-semibold text-on-ink transition-colors duration-200 hover:bg-ink-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted"
             >
               {loading ? 'Saving...' : 'Save Payment'}
             </button>

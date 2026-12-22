@@ -1,5 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { formatCalendarDate } from '@/lib/dates';
+import { useConfirm } from '@/contexts/ConfirmContext';
 
 interface PaymentSchedule {
   id: string;
@@ -14,6 +16,7 @@ interface PaymentSchedule {
 }
 
 export function PaymentScheduleManager() {
+  const confirm = useConfirm();
   const [schedules, setSchedules] = useState<PaymentSchedule[]>([]);
   const [availableSeasons, setAvailableSeasons] = useState<any[]>([]);
   const [currentSeason, setCurrentSeason] = useState<string>('');
@@ -140,7 +143,7 @@ export function PaymentScheduleManager() {
   };
 
   const handleDelete = async (scheduleId: string) => {
-    if (!confirm('Are you sure you want to deactivate this payment schedule?')) {
+    if (!(await confirm({ title: 'Deactivate this payment schedule?', confirmLabel: 'Deactivate' }))) {
       return;
     }
 
@@ -180,8 +183,8 @@ export function PaymentScheduleManager() {
   };
 
   const inputClassName =
-    'w-full rounded-xl border border-line bg-white px-3 py-2 text-black transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
-  const labelClassName = 'mb-2 block text-sm font-semibold text-black';
+    'w-full rounded-2xl border border-line bg-surface px-3 py-2 text-ink transition-all duration-200 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10';
+  const labelClassName = 'mb-2 block text-sm font-semibold text-ink';
 
   if (loading) {
     return (
@@ -200,7 +203,7 @@ export function PaymentScheduleManager() {
             resetForm();
             setShowForm(true);
           }}
-          className="rounded-lg border border-ink bg-ink px-4 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-ink-hover"
+          className="rounded-full border border-ink bg-ink px-4 py-2 text-sm font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover"
         >
           Add Schedule
         </button>
@@ -216,7 +219,7 @@ export function PaymentScheduleManager() {
       {/* Form */}
       {showForm && (
         <div className="rounded-2xl border border-line bg-wash p-6">
-          <h4 className="mb-4 text-lg font-semibold tracking-[-0.03em] text-black">
+          <h4 className="mb-4 text-lg font-semibold tracking-[-0.03em] text-ink">
             {editingSchedule ? 'Edit Payment Schedule' : 'Create New Payment Schedule'}
           </h4>
           
@@ -301,7 +304,7 @@ export function PaymentScheduleManager() {
               />
             </div>
             
-            <div className="flex items-center rounded-lg border border-line bg-white px-3 py-2">
+            <div className="flex items-center rounded-2xl border border-line bg-surface px-3 py-2">
               <input
                 type="checkbox"
                 id="isActive"
@@ -309,7 +312,7 @@ export function PaymentScheduleManager() {
                 onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
                 className="mr-2 h-4 w-4 accent-ink"
               />
-              <label htmlFor="isActive" className="text-sm font-medium text-black">
+              <label htmlFor="isActive" className="text-sm font-medium text-ink">
                 Schedule is active
               </label>
             </div>
@@ -319,14 +322,14 @@ export function PaymentScheduleManager() {
                 <button
                   type="submit"
                   disabled={formLoading}
-                  className="rounded-lg border border-ink bg-ink px-4 py-2 font-semibold text-white transition-all duration-200 hover:bg-ink-hover disabled:opacity-50"
+                  className="rounded-full border border-ink bg-ink px-4 py-2 font-semibold text-on-ink transition-all duration-200 hover:bg-ink-hover disabled:opacity-50"
                 >
                   {formLoading ? 'Saving...' : (editingSchedule ? 'Update Schedule' : 'Create Schedule')}
                 </button>
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="rounded-lg border border-line bg-white px-4 py-2 font-semibold text-black transition-all duration-200 hover:bg-wash"
+                  className="rounded-2xl border border-line bg-surface px-4 py-2 font-semibold text-ink transition-all duration-200 hover:bg-wash"
                 >
                   Cancel
                 </button>
@@ -336,7 +339,7 @@ export function PaymentScheduleManager() {
                 <button
                   type="button"
                   onClick={() => handleDelete(editingSchedule.id)}
-                  className="rounded-lg border border-behind-solid bg-white px-4 py-2 font-semibold text-behind transition-all duration-200 hover:bg-behind-solid hover:text-white"
+                  className="rounded-lg border border-behind-solid bg-surface px-4 py-2 font-semibold text-behind transition-all duration-200 hover:bg-behind-solid hover:text-white"
                 >
                   Deactivate Schedule
                 </button>
@@ -358,24 +361,24 @@ export function PaymentScheduleManager() {
               key={schedule.id}
               className={`rounded-xl border p-4 ${
                 schedule.isActive 
-                  ? 'border-line bg-white'
-                  : 'border-neutral-300 bg-neutral-100'
+                  ? 'border-line bg-surface'
+                  : 'border-line-strong bg-canvas'
               }`}
             >
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h4 className="font-semibold tracking-[-0.02em] text-black">{schedule.name}</h4>
+                    <h4 className="font-semibold tracking-[-0.02em] text-ink">{schedule.name}</h4>
                     <span className={`rounded-full border px-2 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${
                       schedule.isActive 
-                        ? 'border-ink bg-ink text-white'
+                        ? 'border-ink bg-ink text-on-ink'
                         : 'border-line bg-canvas text-muted'
                     }`}>
                       {schedule.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-2 text-sm text-muted md:grid-cols-3">
-                    <span>Due: {new Date(schedule.dueDate).toLocaleDateString('en-US', { timeZone: 'UTC' })}</span>
+                    <span>Due: {formatCalendarDate(schedule.dueDate)}</span>
                     <span className="font-semibold text-ink">Amount: ${parseFloat(schedule.amount).toFixed(2)}</span>
                     <span>Season: {schedule.season}</span>
                   </div>
@@ -386,7 +389,7 @@ export function PaymentScheduleManager() {
                 <div className="flex gap-2 ml-4">
                   <button
                     onClick={() => handleEdit(schedule)}
-                    className="rounded-lg border border-line-strong bg-white px-3 py-1 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
+                    className="rounded-2xl border border-line-strong bg-surface px-3 py-1 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink"
                   >
                     Edit
                   </button>

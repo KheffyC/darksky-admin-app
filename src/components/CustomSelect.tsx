@@ -32,14 +32,14 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   iconClassName = "",
   error = false,
 }) => {
-  const baseClassName = `flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 font-medium text-ink transition-all duration-200 ${
+  const baseClassName = `flex w-full items-center justify-between rounded-xl border bg-surface px-4 py-3 font-medium text-ink transition-all duration-200 ${
     disabled
       ? "cursor-not-allowed border-line bg-canvas text-muted opacity-50"
       : error
       ? "border-behind-line focus:border-behind-line focus:ring-2 focus:ring-behind-line"
       : "border-line focus:border-ink focus:ring-2 focus:ring-ink/10/30"
   }`;
-  const contentBaseClassName = "z-50 overflow-hidden rounded-xl border border-line bg-white";
+  const contentBaseClassName = "z-50 overflow-hidden rounded-2xl border border-line bg-surface";
   const itemBaseClassName = "flex cursor-pointer items-center rounded-lg px-4 py-3 text-ink hover:bg-wash focus:bg-wash focus:outline-none data-[highlighted]:bg-wash";
 
   return (
@@ -52,7 +52,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
       </Select.Trigger>
       <Select.Portal>
         <Select.Content className={`${contentBaseClassName} ${contentClassName}`}>
-          <Select.ScrollUpButton className="flex h-6 cursor-default items-center justify-center bg-white text-muted">
+          <Select.ScrollUpButton className="flex h-6 cursor-default items-center justify-center bg-surface text-muted">
             <ChevronUpIcon />
           </Select.ScrollUpButton>
           <Select.Viewport className="p-1">
@@ -66,7 +66,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
               </Select.Item>
             ))}
           </Select.Viewport>
-          <Select.ScrollDownButton className="flex h-6 cursor-default items-center justify-center bg-white text-muted">
+          <Select.ScrollDownButton className="flex h-6 cursor-default items-center justify-center bg-surface text-muted">
             <ChevronDownIcon />
           </Select.ScrollDownButton>
         </Select.Content>

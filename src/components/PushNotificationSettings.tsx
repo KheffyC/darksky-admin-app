@@ -144,10 +144,10 @@ export function PushNotificationSettings() {
     'rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50';
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6">
+    <div className="rounded-2xl border border-line bg-surface p-6">
       <div className="mb-3 flex items-center gap-3">
         <div className="rounded-full border border-line bg-ink p-2">
-          <BellIcon className="h-5 w-5 text-white" />
+          <BellIcon className="h-5 w-5 text-on-ink" />
         </div>
         <div>
           <p className="text-sm font-semibold text-ink">Phone notifications</p>
@@ -174,7 +174,7 @@ export function PushNotificationSettings() {
         )}
 
         {status === 'off' && (
-          <button type="button" onClick={enable} disabled={busy} className={`${buttonClass} w-full border-ink bg-ink text-white hover:bg-ink-hover`}>
+          <button type="button" onClick={enable} disabled={busy} className={`${buttonClass} w-full border-ink bg-ink text-on-ink hover:bg-ink-hover`}>
             {busy ? 'Turning on…' : 'Enable notifications on this device'}
           </button>
         )}
@@ -183,13 +183,13 @@ export function PushNotificationSettings() {
           <>
             <p className="font-semibold text-paid">On for this device</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={sendTest} disabled={busy} className={`${buttonClass} border-ink bg-ink text-white hover:bg-ink-hover`}>
+              <button type="button" onClick={sendTest} disabled={busy} className={`${buttonClass} border-ink bg-ink text-on-ink hover:bg-ink-hover`}>
                 Send a test
               </button>
-              <button type="button" onClick={sendDigest} disabled={busy} className={`${buttonClass} border-ink bg-white text-ink hover:bg-wash`}>
+              <button type="button" onClick={sendDigest} disabled={busy} className={`${buttonClass} border-ink bg-surface text-ink hover:bg-wash`}>
                 Send today&apos;s digest
               </button>
-              <button type="button" onClick={disable} disabled={busy} className={`${buttonClass} border-line bg-white text-ink hover:border-ink`}>
+              <button type="button" onClick={disable} disabled={busy} className={`${buttonClass} border-line bg-surface text-ink hover:border-ink`}>
                 Turn off
               </button>
             </div>

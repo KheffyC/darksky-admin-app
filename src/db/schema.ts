@@ -448,6 +448,32 @@ export const calendarSources = pgTable("CalendarSource", {
 });
 
 // Relations
+// Notes on a member's payments, e.g. "will pay by next Friday, paycheck is late".
+// A late notice carries the date they promised and stays open until resolved.
+export const memberNotes = pgTable("MemberNote", {
+	id: text().primaryKey().notNull(),
+	memberId: text().notNull(),
+	kind: text().default('note').notNull(), // 'note' | 'late_notice'
+	body: text().notNull(),
+	promisedBy: date(), // late notices: the date they said they'd pay by
+	resolvedAt: timestamp({ precision: 3, mode: 'string' }),
+	createdBy: text(),
+	createdAt: timestamp({ precision: 3, mode: 'string' }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+	updatedAt: timestamp({ precision: 3, mode: 'string' }).notNull(),
+}, (table) => [
+	index("MemberNote_memberId_idx").on(table.memberId),
+	foreignKey({
+		columns: [table.memberId],
+		foreignColumns: [members.id],
+		name: "MemberNote_memberId_fkey"
+	}).onUpdate("cascade").onDelete("cascade"),
+	foreignKey({
+		columns: [table.createdBy],
+		foreignColumns: [users.id],
+		name: "MemberNote_createdBy_fkey"
+	}).onUpdate("cascade").onDelete("set null"),
+]);
+
 export const membersRelations = relations(members, ({ many }) => ({
   payments: many(payments),
   tuitionEdits: many(tuitionEditLogs),
@@ -543,3 +569,5 @@ export type EventFile = typeof eventFiles.$inferSelect;
 export type NewEventFile = typeof eventFiles.$inferInsert;
 export type DigestLog = typeof digestLogs.$inferSelect;
 export type CalendarSource = typeof calendarSources.$inferSelect;
+export type MemberNote = typeof memberNotes.$inferSelect;
+export type NewMemberNote = typeof memberNotes.$inferInsert;
