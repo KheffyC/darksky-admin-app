@@ -25,7 +25,7 @@ export type NeedsAttention = {
     ownerName: string | null;
   }[];
   reimbursements: { total: number; count: number; byPerson: { userId: string; name: string; total: number }[] };
-  // Shown on Home only; not part of count, so birthdays alone never send the morning push
+  // Not part of count; the morning push decides on its own (see buildDigest)
   birthdays: { id: string; name: string; section: string | null; date: string; turning: number }[];
   count: number;
 };
