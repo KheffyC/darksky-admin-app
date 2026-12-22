@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { events, members, paymentSchedules, payments, projects, reimbursements, tasks, users } from '@/db/schema';
 
@@ -25,6 +25,8 @@ export type NeedsAttention = {
     ownerName: string | null;
   }[];
   reimbursements: { total: number; count: number; byPerson: { userId: string; name: string; total: number }[] };
+  // Shown on Home only; not part of count, so birthdays alone never send the morning push
+  birthdays: { id: string; name: string; section: string | null; date: string; turning: number }[];
   count: number;
 };
 
@@ -38,7 +40,7 @@ const LOOKAHEAD_DAYS = 6; // today plus the next six days
 export async function getNeedsAttention(season: string, today = pacificToday().date): Promise<NeedsAttention> {
   const weekEnd = addDays(today, LOOKAHEAD_DAYS);
 
-  const [missedPayments, upcoming, taskRows, owedRows] = await Promise.all([
+  const [missedPayments, upcoming, taskRows, owedRows, birthdays] = await Promise.all([
     getMissedPayments(season, today),
     db
       .select({
@@ -71,6 +73,7 @@ export async function getNeedsAttention(season: string, today = pacificToday().d
       .from(reimbursements)
       .innerJoin(users, eq(users.id, reimbursements.paidBy))
       .where(and(eq(reimbursements.season, season), eq(reimbursements.status, 'owed'))),
+    getBirthdaysThisWeek(season, today),
   ]);
 
   const byPerson = new Map<string, { userId: string; name: string; total: number }>();
@@ -94,9 +97,40 @@ export async function getNeedsAttention(season: string, today = pacificToday().d
     upcoming,
     tasks: taskList,
     reimbursements: reimbursementSummary,
+    birthdays,
     count:
       (missedPayments?.members.length ? 1 : 0) + upcoming.length + taskList.length + (reimbursementSummary.count ? 1 : 0),
   };
+}
+
+/** Active members whose birthday falls today or in the next six days, soonest first. */
+async function getBirthdaysThisWeek(season: string, today: string): Promise<NeedsAttention['birthdays']> {
+  const rows = await db
+    .select({ id: members.id, firstName: members.firstName, lastName: members.lastName, section: members.section, birthday: members.birthday })
+    .from(members)
+    .where(and(eq(members.season, season), eq(members.isActive, true), isNotNull(members.birthday)));
+
+  const found: NeedsAttention['birthdays'] = [];
+  for (let offset = 0; offset <= LOOKAHEAD_DAYS; offset++) {
+    const date = addDays(today, offset); // may roll into next year
+    const year = Number(date.slice(0, 4));
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    const monthDay = date.slice(5);
+    for (const row of rows) {
+      let birthdayMonthDay = row.birthday!.slice(5, 10);
+      // Feb 29 birthdays are celebrated on Feb 28 in other years
+      if (birthdayMonthDay === '02-29' && !leap) birthdayMonthDay = '02-28';
+      if (birthdayMonthDay !== monthDay) continue;
+      found.push({
+        id: row.id,
+        name: `${row.firstName} ${row.lastName}`,
+        section: row.section,
+        date,
+        turning: year - Number(row.birthday!.slice(0, 4)),
+      });
+    }
+  }
+  return found;
 }
 
 /**
