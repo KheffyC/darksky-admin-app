@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { NeedsAttention } from './NeedsAttention';
 import { formatTimestamp, isPastDue } from '@/lib/dates';
 import { PageSkeleton } from '@/components/ui/Skeleton';
@@ -38,6 +39,8 @@ type ReportData = {
   ledger?: LedgerMember[];
 };
 
+const TUITION_OPEN_KEY = 'home.tuitionOpen';
+
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -61,6 +64,26 @@ export default function DashboardPage() {
   const [reportData, setReportData] = useState<ReportData | null>(null);
   const [paymentSchedules, setPaymentSchedules] = useState<PaymentSchedule[]>([]);
   const [loading, setLoading] = useState(true);
+  // Collapsed by default; each device remembers if you left it open
+  const [tuitionOpen, setTuitionOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      setTuitionOpen(localStorage.getItem(TUITION_OPEN_KEY) === 'true');
+    } catch {
+      // Storage can be unavailable (private mode); stay collapsed
+    }
+  }, []);
+
+  const toggleTuition = () => {
+    const next = !tuitionOpen;
+    setTuitionOpen(next);
+    try {
+      localStorage.setItem(TUITION_OPEN_KEY, String(next));
+    } catch {
+      // Not remembered this time; the toggle still works
+    }
+  };
 
   useEffect(() => {
     Promise.all([
@@ -195,12 +218,27 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-3xl space-y-8 print:hidden">
         <NeedsAttention />
 
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-[0.15em] text-muted">Tuition this season</h2>
-            {nextSchedule && <span className="text-xs text-muted">Next due: {nextSchedule.name}</span>}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
+        <section className="rounded-2xl border border-line bg-surface">
+          <button
+            type="button"
+            onClick={toggleTuition}
+            aria-expanded={tuitionOpen}
+            aria-controls="tuition-metrics"
+            className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs font-bold uppercase tracking-[0.15em] text-ink">Tuition this season</span>
+              <span className="block truncate text-sm text-muted">
+                {formatPercent(collectionRate)} collected
+                {nextSchedule ? ` · next due ${nextSchedule.name}` : ''}
+              </span>
+            </span>
+            <ChevronDownIcon
+              className={`h-5 w-5 flex-none text-muted transition-transform ${tuitionOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+          <div id="tuition-metrics" hidden={!tuitionOpen} className="grid grid-cols-2 gap-3 border-t border-line p-3">
             <MetricCard label="Expected" value={formatCurrency(expectedRevenue)} trend="Season tuition target" />
             <MetricCard label="Collected" value={formatCurrency(totalPaid)} trend={`${formatPercent(collectionRate)} collected`} tone="paid" />
             <MetricCard label="Outstanding" value={formatCurrency(outstanding)} trend={`${outstandingCount} members open`} />
