@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LedgerView from '@/components/LedgerView';
 import ReconcileView from '@/components/ReconcileView';
-import { FinancialSummary } from '@/components/FinancialSummary';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function PaymentsPage() {
@@ -12,8 +11,12 @@ export default function PaymentsPage() {
   const [activeTab, setActiveTab] = useState<'ledger' | 'unmatched'>('ledger');
   const [unmatchedCount, setUnmatchedCount] = useState(0);
 
-  const handleStatsLoaded = useCallback((stats: { unmatchedCount: number }) => {
-    setUnmatchedCount(stats.unmatchedCount);
+  // Collected and Outstanding live on Home; here we only need the unmatched count
+  useEffect(() => {
+    fetch('/api/reconcile')
+      .then((res) => res.json())
+      .then((data) => setUnmatchedCount(data.payments?.length || 0))
+      .catch((error) => console.error('Error fetching unmatched count:', error));
   }, []);
 
   useEffect(() => {
@@ -24,68 +27,49 @@ export default function PaymentsPage() {
   }, [searchParams]);
 
   return (
-    <div className="w-full space-y-6">
-      <section>
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Ledger and reconciling</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink">Payments</h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-            <span className="rounded-full border border-flag-line bg-flag-soft px-3 py-1.5 text-flag">
-              {unmatchedCount} unmatched transaction{unmatchedCount === 1 ? '' : 's'}
-            </span>
-          </div>
+    <div className="w-full space-y-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">Ledger and reconciling</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-[-0.03em] text-ink">Payments</h1>
         </div>
-      </section>
 
-      {/* Financial Health Bar */}
-      <FinancialSummary 
-        onUnmatchedClick={() => setActiveTab('unmatched')}
-        onStatsLoaded={handleStatsLoaded}
-      />
-
-      {/* Sticky Tab Navigation */}
-      <div className="sticky top-0 z-30 -mx-4 px-4 pb-4 pt-1 sm:mx-0 sm:px-0">
-        <div className="pointer-events-none absolute inset-0" />
-        <div className="relative rounded-2xl border border-line bg-surface p-1.5">
-          <div className="grid grid-cols-2 gap-1.5">
+        <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1 lg:w-96">
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'ledger'}
             onClick={() => setActiveTab('ledger')}
-            className={`relative flex items-center justify-center rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
-              activeTab === 'ledger'
-                ? 'bg-ink text-on-ink'
-                : 'text-muted hover:bg-wash hover:text-ink'
+            className={`flex min-h-[44px] items-center justify-center rounded-xl px-3 text-sm font-semibold transition-colors duration-200 ${
+              activeTab === 'ledger' ? 'bg-ink text-on-ink' : 'text-muted hover:bg-wash hover:text-ink'
             }`}
           >
             Member Ledger
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'unmatched'}
             onClick={() => setActiveTab('unmatched')}
-            className={`relative flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
-              activeTab === 'unmatched'
-                ? 'bg-ink text-on-ink'
-                : 'text-muted hover:bg-wash hover:text-ink'
+            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors duration-200 ${
+              activeTab === 'unmatched' ? 'bg-ink text-on-ink' : 'text-muted hover:bg-wash hover:text-ink'
             }`}
           >
             Reconciliation
             {unmatchedCount > 0 && (
-              <span className={`flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-bold ${
-                activeTab === 'unmatched' 
-                  ? 'bg-flag-solid text-ink' 
-                  : 'bg-canvas text-ink'
-              }`}>
+              <span
+                className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-flag-solid px-1.5 text-xs font-bold text-ink"
+                aria-label={`${unmatchedCount} unmatched`}
+              >
                 {unmatchedCount}
               </span>
             )}
           </button>
-          </div>
         </div>
       </div>
 
       {/* Content Area */}
-      <div className="mt-2 min-h-[600px]">
+      <div className="min-h-[600px]">
         <AnimatePresence mode="wait">
           {activeTab === 'ledger' ? (
             <motion.div
